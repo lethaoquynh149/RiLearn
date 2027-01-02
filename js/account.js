@@ -1,6 +1,6 @@
 // Account and local-first synchronization. Public Supabase SDK, no service key.
 let riClient=null,riAccount=null,riBase=freshProgress(),riRevision=0,riReplace=false;
-let riSyncTimer=null,riBusy=false,riAgain=false,riEpoch=0,riMode='signin',riReady=false,riRecovery=false;
+let riSyncTimer=null,riPollTimer=null,riPolling=false,riBusy=false,riAgain=false,riEpoch=0,riMode='signin',riReady=false,riRecovery=false;
 let riSyncMessage='Chế độ khách · lưu trên thiết bị này.',riConflictMessage='',riAuthBusy=false;
 const RI_ACCOUNT_PREFIX='rilearn.account.v2.';
 const RI_SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0';
@@ -22,7 +22,7 @@ function setSyncMessage(msg){
 }
 function queueAccountSync(){
   if(!riAccount)return;
-  persistAccount();setSyncMessage('Tiến độ đã lưu trên thiết bị · chờ đồng bộ.');
+  persistAccount();setSyncMessage(storageIssue?'Đang chờ đồng bộ · bộ nhớ thiết bị không lưu được.':'Tiến độ đã lưu trên thiết bị · chờ đồng bộ.');
   clearTimeout(riSyncTimer);riSyncTimer=setTimeout(()=>syncAccount(),1800);
 }
 function saveConflictBackup(conflicts){
@@ -51,9 +51,24 @@ function refreshAccountView(){
   if(activeScreen==='account')renderAccount();
   // Never replace in-progress exercise or quiz DOM; inputs stay intact.
 }
+// A small revision-only request every 30 seconds while visible. Other
+// devices automatically pull a changed snapshot; no repeated large downloads.
+async function pollAccountRevision(){
+  if(!riClient||!riAccount||riBusy||riPolling||document.visibilityState==='hidden')return;
+  if(typeof navigator.onLine==='boolean'&&!navigator.onLine)return;
+  if(riReplace||!equalState(progress,riBase)){await syncAccount();return;}
+  const owner=riAccount.id,epoch=riEpoch;riPolling=true;
+  try{
+    const result=await riClient.from('rilearn_progress').select('revision').eq('user_id',owner).maybeSingle();
+    if(riEpoch!==epoch||riAccount?.id!==owner)return;
+    if(result.error)throw result.error;
+    if(Number(result.data?.revision||0)!==riRevision)await syncAccount();
+  }catch{if(riEpoch===epoch)setSyncMessage('Chưa kiểm tra được đồng bộ · sẽ tự thử lại.');}
+  finally{riPolling=false;}
+}
 function setAccountUser(user){
   if(riAccount?.id===user?.id){riAccount=user;if(activeScreen==='account')renderAccount();return;}
-  clearTimeout(riSyncTimer);riEpoch++;riAgain=false;riConflictMessage='';
+  clearTimeout(riSyncTimer);clearInterval(riPollTimer);riEpoch++;riAgain=false;riConflictMessage='';
   if(riAccount)persistAccount();
   riAccount=user||null;
   if(!user){progress=readGuestProgress();riBase=freshProgress();riRevision=0;riReplace=false;setSyncMessage('Chế độ khách · lưu trên thiết bị này.');}
@@ -63,6 +78,7 @@ function setAccountUser(user){
     // Import guest progress only by explicit user action. Prevent mixing users
     // on a shared tablet or computer.
     syncAccount();
+    riPollTimer=setInterval(pollAccountRevision,30000);
   }
   if(activeScreen==='quiz'||activeScreen==='flash'||activeScreen==='exercises')showScreen('home');
   refreshAccountView();renderAccount();
@@ -229,8 +245,8 @@ function initAccount(){
     try{const key=accountCacheKey(riAccount.id)+'.conflicts',url=URL.createObjectURL(new Blob([localStorage.getItem(key)||'[]'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='rilearn-conflicts.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}catch{accountNotice('Không đọc được bản sao xung đột.');}
   };
   if(typeof window.addEventListener==='function'){
-    window.addEventListener('online',()=>syncAccount());window.addEventListener('focus',()=>{if(riAccount)syncAccount();});
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&riAccount){persistAccount();syncAccount();}else if(riAccount)syncAccount();});
+    window.addEventListener('online',()=>syncAccount());window.addEventListener('focus',()=>{if(riAccount)pollAccountRevision();});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&riAccount){persistAccount();syncAccount();}else if(riAccount)pollAccountRevision();});
   }
   renderAccount();
   if(!RI_SUPABASE.url||!RI_SUPABASE.key){accountNotice('Tài khoản chưa được cấu hình. Bạn vẫn có thể học ở chế độ khách.');return;}

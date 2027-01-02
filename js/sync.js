@@ -51,7 +51,15 @@ function mergeStudyProgress(base,local,remote,guestImport=false){
     }
     return row;
   });
-  const unique=new Map([...remote.quizzes,...local.quizzes].map(q=>[JSON.stringify(q),q]));
-  const quizzes=[...unique.values()].sort((a,b)=>b.date-a.date).slice(0,200);
+  let quizzes;
+  if(equalState(local.quizzes,base.quizzes))quizzes=remote.quizzes;
+  else if(equalState(remote.quizzes,base.quizzes))quizzes=local.quizzes;
+  else{
+    const baseKeys=new Set(base.quizzes.map(q=>JSON.stringify(q)));
+    const localKeys=new Set(local.quizzes.map(q=>JSON.stringify(q)));
+    const remoteKeys=new Set(remote.quizzes.map(q=>JSON.stringify(q)));
+    const unique=new Map([...remote.quizzes,...local.quizzes].map(q=>[JSON.stringify(q),q]));
+    quizzes=[...unique.entries()].filter(([k])=>!baseKeys.has(k)||(localKeys.has(k)&&remoteKeys.has(k))).map(([,q])=>q).sort((a,b)=>b.date-a.date).slice(0,200);
+  }
   return {state:validateProgress({version:1,words,days,quizzes,exercises,grammar}),conflicts};
 }

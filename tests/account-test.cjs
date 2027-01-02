@@ -56,6 +56,12 @@ for(const f of scripts)run(fs.readFileSync(root+f,'utf8'));
  run('progress.grammar["1"]={attempts:1,done:true};saveProgress()');forceConflict=true;
  assert.equal(await run('syncAccount()'),true);
  assert.equal(rows.get('a').state.grammar['1'].done,true);assert.equal(rows.get('a').state.grammar['7'].done,true);assert.equal(rows.get('a').state.grammar['8'].done,true);
+ // A second already-open device must pull automatically without navigation.
+ const remoteRow=rows.get('a');remoteRow.state.grammar['10']={attempts:1,done:true};remoteRow.revision++;
+ await run('pollAccountRevision()');assert.equal(run('progress.grammar["10"].done'),true);
+ // A reset from another device must not resurrect old quiz history.
+ run('const quizBase=freshProgress();quizBase.quizzes=[{date:1,total:1,correct:1,timeout:0,mode:"Test"}];const quizReset=mergeStudyProgress(quizBase,quizBase,freshProgress());');
+ assert.equal(run('quizReset.state.quizzes.length'),0);
  // No network: preserve changes locally, retry without duplicate attempt.
  fail=true;run('recordAttempt(VOCAB_DATA[1],false)');assert.equal(await run('syncAccount()'),false);
  assert.equal(run('readAccountCache("a").progress.words[wordKey(VOCAB_DATA[1])].wrong'),1);

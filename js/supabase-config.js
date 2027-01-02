@@ -1,2 +1,2 @@
-// Project URL and publishable key ONLY. Never include secret/service_role keys.
-const RI_SUPABASE = Object.freeze({url:'',key:'',google:false});
+// Supabase public project URL and publishable browser key. Never use a secret key here.
+const RI_SUPABASE = Object.freeze({"url":"https://btrjwfaxlrvysaisimfm.supabase.co","key":"sb_publishable_FyVB3_RdZIBloxwkSvFgWg_r9hefZPY","google":false});
