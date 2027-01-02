@@ -13,7 +13,7 @@ const ids={};for(const match of html.matchAll(/<([a-z]+)[^>]*?\bid="([^"]+)"[^>]
 for(const [id,values] of Object.entries({quizDirections:['en-vi','vi-en','mixed'],quizCounts:['10','20','50','100','all'],quizTimes:['5','10','0']}))for(const value of values){const b=new Node('button');b.dataset.value=value;ids[id].append(b);}
 ids.flashDirection.value='en-vi';ids.storyMode.value='bi';ids.storyAccent.value='en-GB';
 const storage=new Map(),document={querySelector:s=>ids[s.slice(1)],querySelectorAll:s=>s==='.screen'?Object.entries(ids).filter(([k])=>k.endsWith('Screen')).map(([,v])=>v):[],head:new Node('head'),createElement:t=>new Node(t),createTextNode:t=>({textContent:t}),addEventListener:()=>{}};
-let perf=0;const context={console,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},Option:function(t,v){const n=new Node('option');n.textContent=t;n.value=v;return n;},Date,performance:{now:()=>perf},navigator:{},location:{protocol:'http:'},setInterval:()=>1,clearInterval:()=>{},setTimeout:()=>2,clearTimeout:()=>{},confirm:()=>true};
+let perf=0;const context={console,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},Option:function(t,v){const n=new Node('option');n.textContent=t;n.value=v;return n;},Date,performance:{now:()=>perf},navigator:{},location:{protocol:'http:',origin:'https://rilearn.example.test',pathname:'/'},setInterval:()=>1,clearInterval:()=>{},setTimeout:()=>2,clearTimeout:()=>{},confirm:()=>true};
 context.window=context;context.scrollTo=()=>{};vm.createContext(context);
 function run(s){return vm.runInContext(s,context);}
 const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]);
@@ -79,6 +79,20 @@ for(const f of scripts)run(fs.readFileSync(root+f,'utf8'));
  activeId='a';run('setAccountUser(userA)');await new Promise(r=>setImmediate(r));assert.equal(run('progress.grammar["1"].done'),true);
  run('accountReplaceProgress(freshProgress())');await run('syncAccount()');assert.deepEqual(rows.get('a').state.grammar,{});assert.equal(rows.get('b').state.grammar['2'].done,true);
  assert.equal(run('readGuestProgress().words[wordKey(VOCAB_DATA[0])].attempts'),1);
+ // Google stays visible based on the verified project configuration and uses PKCE's canonical redirect.
+ context.mockClient.auth={signInWithOAuth:async args=>{context.oauthArgs=args;return {data:{},error:null};}};
+ run('setAccountUser(null);renderAccount()');
+ assert.equal(ids.googleLogin.hidden,false);
+ assert.equal(ids.googleLogin.disabled,false);
+ await ids.googleLogin.onclick();
+ assert.equal(context.oauthArgs.provider,'google');
+ assert.equal(context.oauthArgs.options.redirectTo,'https://rilearn.example.test/');
+ context.mockClient.auth.signInWithOAuth=async()=>{throw Error('network unavailable');};
+ await ids.googleLogin.onclick();
+ assert.match(ids.accountNotice.textContent,/Google chưa đăng nhập được/);
+ assert.equal(ids.googleLogin.disabled,false);
+ run('setAccountUser(userA)');await new Promise(r=>setImmediate(r));
+ console.log('PASS: Google button visibility, OAuth redirect and retry after error.');
  // Admin access is controlled by RPC, never inferred from email or profile metadata.
  const adminReport={id:'b',email:'b@example.test',name:'Test learner',stats:{words:1,mastered:0,grammar:1,exercises:0,quiz_total:4,quiz_correct:3},units:[{unit:1,words:1,mastered:0,grammar:true,exercises:0}],quizzes:[]};
  context.mockClient.rpc=async (name,args)=>{

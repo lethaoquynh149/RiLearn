@@ -1,5 +1,7 @@
 // Account and local-first synchronization. Public Supabase SDK, no service key.
-let riGoogleEnabled=RI_SUPABASE.google;
+const riGoogleEnabled=RI_SUPABASE.google===true;
+// Capture OAuth returns before the SDK removes the authorization code from the URL.
+const riOAuthReturn=/[?&](?:code|error|error_code|error_description)=/.test(location.search||'')||/[#&](?:error|error_code|error_description)=/.test(location.hash||'');
 let riClient=null,riAccount=null,riBase=freshProgress(),riRevision=0,riReplace=false;
 let riSyncTimer=null,riPollTimer=null,riPolling=false,riBusy=false,riAgain=false,riEpoch=0,riMode='signin',riReady=false,riRecovery=false;
 let riSyncMessage='Chế độ khách · lưu trên thiết bị này.',riConflictMessage='',riAuthBusy=false;
@@ -235,9 +237,13 @@ function initAccount(){
   $('#authModeSwitch').onclick=()=>{setAuthMode(riMode==='signin'?'signup':'signin');accountNotice('');};
   $('#authForgot').onclick=()=>{setAuthMode('forgot');accountNotice('');};
   $('#googleLogin').onclick=async()=>{
-    if(!riClient||!riGoogleEnabled)return;
-    const {error}=await riClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:authRedirect()}});
-    if(error)accountNotice('Google chưa đăng nhập được: '+error.message);
+    if(!riClient||!riGoogleEnabled||riAuthBusy)return;
+    riAuthBusy=true;renderAccount();accountNotice('Đang mở đăng nhập Google…');
+    try{
+      const {error}=await riClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:authRedirect()}});
+      if(error)throw error;
+    }catch{accountNotice('Google chưa đăng nhập được. Vui lòng kiểm tra mạng và thử lại.');}
+    finally{riAuthBusy=false;renderAccount();}
   };
   $('#accountSignOut').onclick=signOutAccount;
   $('#accountSyncNow').onclick=()=>syncAccount();
@@ -258,18 +264,21 @@ function initAccount(){
     try{
       riClient=window.supabase.createClient(RI_SUPABASE.url,RI_SUPABASE.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',storageKey:'rilearn.auth.v2'}});
       riReady=true;renderAccount();accountNotice('');
-      // Detect provider availability without exposing any OAuth credentials.
-      fetch(RI_SUPABASE.url+'/auth/v1/settings',{headers:{apikey:RI_SUPABASE.key}}).then(r=>r.ok?r.json():null).then(s=>{if(s?.external){riGoogleEnabled=s.external.google===true;renderAccount();}}).catch(()=>{});
       riClient.auth.onAuthStateChange((event,session)=>{
         // Supabase calls this inside its auth lock: defer other Supabase calls.
-        if(event==='SIGNED_IN'&&session?.user&&activeScreen==='home'&&location.search.includes('code='))showScreen('account');
+        if(event==='SIGNED_IN'&&session?.user&&activeScreen==='home'&&riOAuthReturn)showScreen('account');
         if(event==='PASSWORD_RECOVERY'){riRecovery=true;showScreen('account');}
         setTimeout(()=>{setAccountUser(session?.user||null);if(riRecovery)renderAccount();},0);
       });
       const {data,error}=await riClient.auth.getSession();
       if(error)throw error;
-      if(data.session)setAccountUser(data.session.user);
-    }catch{accountNotice('Không kết nối được tài khoản. Chế độ khách vẫn hoạt động.');}
+      if(data.session){
+        if(riOAuthReturn)showScreen('account');
+        setAccountUser(data.session.user);
+      }else if(riOAuthReturn){
+        showScreen('account');accountNotice('Đăng nhập chưa hoàn tất. Vui lòng thử lại.');
+      }
+    }catch{if(riOAuthReturn)showScreen('account');accountNotice('Không kết nối được tài khoản. Chế độ khách vẫn hoạt động.');}
   };
   script.onerror=()=>accountNotice('Không tải được dịch vụ đăng nhập. Kiểm tra mạng rồi tải lại trang; bạn vẫn có thể học khách.');
   document.head.append(script);
