@@ -4,7 +4,7 @@ const intervals = [1,3,7,14,30];
 const dayKey = (date = new Date()) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 const wordKey = w => JSON.stringify([w.unit,w.en,w.vi]);
 const wordMap = new Map(VOCAB_DATA.map(w => [wordKey(w),w]));
-const freshProgress = () => ({version:1,words:{},days:{},quizzes:[],exercises:{}});
+const freshProgress = () => ({version:1,words:{},days:{},quizzes:[],exercises:{},grammar:{}});
 let progress = freshProgress();
 let storageIssue = '';
 try {
@@ -24,6 +24,7 @@ function validateProgress(raw) {
   }
   out.quizzes = raw.quizzes.filter(q=>q && Number.isFinite(q.date) && q.date>0 && q.date<=8640000000000000 && Number.isInteger(q.total) && q.total>0 && q.total<=VOCAB_DATA.length && Number.isInteger(q.correct) && q.correct>=0 && q.correct<=q.total && Number.isInteger(q.timeout) && q.timeout>=0 && q.timeout<=q.total-q.correct).slice(0,200).map(q=>({date:q.date,total:q.total,correct:q.correct,timeout:q.timeout,mode:String(q.mode||'').slice(0,40)}));
   if(raw.exercises&&typeof raw.exercises==='object'){for(const [id,r] of Object.entries(raw.exercises)){if(!/^\d{1,3}\.\d{1,2}$/.test(id)||!r||typeof r!=='object')continue;out.exercises[id]={draft:typeof r.draft==='string'?r.draft.slice(0,50000):'',answers:Array.isArray(r.answers)?r.answers.slice(0,200).map(a=>Array.isArray(a)?a.slice(0,10).map(v=>String(v).slice(0,1000)):[]):[],checked:!!r.checked,done:!!r.done};}}
+  if(raw.grammar&&typeof raw.grammar==='object'){for(const [id,r] of Object.entries(raw.grammar)){if(!/^\d{1,3}$/.test(id)||Number(id)<1||Number(id)>145||!r||typeof r!=='object')continue;out.grammar[id]={attempts:integer(r.attempts),done:!!r.done};}}
   return out;
 }
 function saveProgress() {
@@ -74,6 +75,8 @@ function renderProgress(){
   const done=Object.values(progress.exercises).filter(r=>r.done).length;
   const total=RI_COURSE.reduce((n,u)=>n+u.count,0);
   $('#exerciseProgressSummary').textContent=done+'/'+total+' nhóm bài đã chấm hoặc đánh dấu hoàn thành.';$('#exerciseProgressMeter').style.width=Math.min(100,done/total*100)+'%';
+  const grammarDone=Object.values(progress.grammar).filter(r=>r.done).length;
+  $('#grammarProgressSummary').textContent=grammarDone+'/'+RI_COURSE.length+' Unit đã luyện đúng.';$('#grammarProgressMeter').style.width=grammarDone/RI_COURSE.length*100+'%';
   $('#storageNotice').textContent=storageIssue;
 }
 function initProgress(){

@@ -1,8 +1,17 @@
-# RiLearn 1.2.1 Compact — English Grammar in Use
+# RiLearn 1.3 — English Grammar in Use
 
 Bản nâng cấp độc lập từ RiLearn 1.1. Giữ nguyên giao diện màu hồng, HTML/CSS/JavaScript thuần, âm thanh, dữ liệu Unit 1–2, lưu tiến độ, Flashcard và kiểm tra từ vựng.
 
-## Phạm vi dữ liệu
+## Mới trong 1.3
+
+- 7.437 mục từ vựng theo Unit (1.027 mục cũ + 6.410 mục mở rộng). Bộ mở rộng đối chiếu dạng từ/cụm từ với từng Unit của PDF đã cung cấp, dùng nghĩa tiếng Việt tham khảo. Từ lặp ở Unit khác nhau được giữ để học theo ngữ cảnh; nghĩa cụ thể và từ loại của từng mục bổ sung chưa được duyệt thủ công đầy đủ.
+- Tìm kiếm Anh–Việt không dấu, chọn một Unit hoặc toàn bộ, lọc tiến độ và bộ từ mở rộng, phân trang 36 mục để giảm số thẻ hiển thị.
+- 145 bài ngữ pháp tự biên soạn: tóm tắt tiếng Việt, mẫu cấu trúc, ví dụ song ngữ, nghe ví dụ và một câu luyện nhanh có phản hồi, lưu tiến độ. Liên kết học từ vựng/bài tập cùng Unit.
+- Chấm đáp án bằng đối chiếu dạng chuẩn và viết tắt (ví dụ is taking / ’s taking, cannot / can't, she has gone / she's gone). Không chấm gần đúng tùy tiện; chỉ áp dụng với các bài có dữ liệu chấm tự động.
+- Giữ nguyên key LocalStorage và tất cả bản ghi cũ, bổ sung trường grammar có kiểm tra khi nhập bản sao. Không cần API key hay backend mới.
+- Thay cache PWA sang 1.3. Bản nâng cấp chỉ cần thay/đưa thêm file đã thay đổi; không yêu cầu tải lại các gói bài tập.
+
+## Phạm vi dữ liệu gốc (trước phần mở rộng 1.3)
 
 Nguồn: PDF người dùng cung cấp, *English Grammar in Use*, Fifth Edition, Raymond Murphy. Trang bài tập có số trang sách 3–291; đáp án ở phần Key to Exercises. Nội dung được trích từ bản PDF đã cung cấp. Các bản dịch Việt và bộ từ tiêu biểu được biên soạn cho RiLearn.
 
@@ -32,7 +41,7 @@ Các từ của Unit 5–145 là bộ khởi đầu dựa trên chủ đề và 
 python -m http.server 8000
 ```
 
-Mở localhost:8000. Không cần npm install, không cần cơ sở dữ liệu, không thêm API key. Bài nguồn được nạp theo Unit, mỗi lần chỉ tải gói 5 Unit tương ứng, gồm ảnh và dữ liệu. PWA cache v1.2.1 Compact; phần nguồn các Unit sau được cache khi truy cập thành công. Không tải toàn bộ 145 Unit offline ngay lập tức. Khi cập nhật mã nguồn, tăng tên CACHE trong sw.js.
+Mở localhost:8000. Không cần npm install, không cần cơ sở dữ liệu, không thêm API key. Bài nguồn được nạp theo Unit, mỗi lần chỉ tải gói 5 Unit tương ứng, gồm ảnh và dữ liệu. PWA cache v1.3; phần nguồn các Unit sau được cache khi truy cập thành công. Không tải toàn bộ 145 Unit offline ngay lập tức. Khi cập nhật mã nguồn, tăng tên CACHE trong sw.js.
 
 **Upload compact:** giải nén, chọn toàn bộ file và thư mục con tại gốc (không upload nguyên file ZIP), giữ cấu trúc thư mục. Có thể upload một lần vì tổng số dưới 100 file. Nếu repo đã có data/exercises và assets/exercises từ bản cũ, bản compact không sử dụng chúng nữa; có thể dọn sau khi triển khai ổn định. Không xóa config riêng của Cloudflare.
 
@@ -48,7 +57,9 @@ Cập nhật repository GitHub hiện tại (nên dùng nhánh thử), giữ ngu
 - data/curated.js: nhóm bài được biên soạn và chấm từng câu. Mỗi câu có prompt, answers (mảng ô, mỗi ô là mảng đáp án chấp nhận), completed (câu đọc) và vi (bản dịch), number tùy chọn. Có thể thêm nhóm mới bằng ID, ví dụ 5.1, 5.2... mà không sửa giao diện; nhóm có dữ liệu tự động chuyển sang chế độ tương tác.
 - 566 ảnh gốc được nhúng nguyên byte vào các gói JS; không cần thư mục assets/exercises/ hay data/exercises/ cũ.
 - js/exercises.js: lựa chọn Unit, chấm điểm, nghe, dịch, lưu câu trả lời.
-- Các file còn lại giữ cấu trúc 1.1.
+- data/vocab-extra.js: bộ từ mở rộng theo Unit; data/grammar.js: nội dung ngữ pháp và câu hỏi gốc.
+- js/grammar.js: giao diện, luyện tập và lưu tiến độ ngữ pháp.
+- Các file còn lại giữ cấu trúc cũ.
 
 ## Kiểm tra
 
@@ -56,7 +67,7 @@ Cập nhật repository GitHub hiện tại (nên dùng nhánh thử), giữ ngu
 node tests/logic-test.cjs
 ```
 
-Đã kiểm tra cú pháp và logic: 145 Unit, 1.027 mục từ duy nhất theo Unit + từ + nghĩa, 566 nhóm bài và ảnh/đáp án, 141 câu tương tác, bộ chấm dạng rút gọn, lưu đáp án và kiểm tra Unit đầu/cuối, các chức năng cũ. Kiểm tra trực quan một số ảnh bài tập trích nguồn. Chưa có trình duyệt Chromium thực thi trong môi trường này nên chưa xác nhận giao diện trên Safari iPhone/Chrome thực tế, giọng đọc, khả năng dịch tại chỗ hoặc PWA offline. Nên thử chức năng trên bản preview trước khi deploy.
+Đã kiểm tra cú pháp và logic: 145 Unit, 7.437 mục từ duy nhất theo Unit + từ + nghĩa, 145 bài ngữ pháp, 566 nhóm bài và ảnh/đáp án, 141 câu tương tác, bộ chấm dạng rút gọn, lưu đáp án và kiểm tra Unit đầu/cuối, các chức năng cũ. Kiểm tra trực quan một số ảnh bài tập trích nguồn. Chưa có trình duyệt Chromium thực thi trong môi trường này nên chưa xác nhận giao diện trên Safari iPhone/Chrome thực tế, giọng đọc, khả năng dịch tại chỗ hoặc PWA offline. Nên thử chức năng trên bản preview trước khi deploy.
 
 ## Lộ trình biên soạn tiếp
 

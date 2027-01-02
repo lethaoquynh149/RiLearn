@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#fff6f8">
-  <meta name="description" content="RiLearn – học từ vựng, kiểm tra phản xạ, ôn tập thông minh và đọc truyện tiếng Anh.">
+  <meta name="description" content="RiLearn – học từ vựng, ngữ pháp, kiểm tra phản xạ, ôn tập thông minh và đọc truyện tiếng Anh.">
   <title>RiLearn — Học tiếng Anh mỗi ngày</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon-192.png">
@@ -16,7 +16,7 @@
   <div class="topbar-inner">
     <button class="brand" data-go="home" aria-label="RiLearn — Trang chủ"><span class="brand-mark">R<span>.</span></span><span>RiLearn<small>English learning</small></span></button>
     <nav class="desktop-nav" aria-label="Điều hướng">
-      <button data-go="home">Trang chủ</button><button data-go="study">Từ vựng</button><button data-go="quizSetup">Kiểm tra</button><button data-go="exercises">Bài tập</button><button data-go="progress">Tiến độ</button>
+      <button data-go="home">Trang chủ</button><button data-go="study">Từ vựng</button><button data-go="grammar">Ngữ pháp</button><button data-go="quizSetup">Kiểm tra</button><button data-go="exercises">Bài tập</button><button data-go="progress">Tiến độ</button>
     </nav>
     <div class="audio-controls">
       <button class="icon-button" id="bgmToggleBtn" onclick="toggleBGM()" aria-pressed="false" title="Bật/tắt nhạc nền"><span id="bgmIcon">🎵</span><span class="audio-label" id="bgmLabel">Nhạc: Tắt</span></button>
@@ -30,7 +30,7 @@
       <div class="hero-copy">
         <p class="eyebrow">HỌC TIẾNG ANH MỖI NGÀY</p>
         <h1>Mỗi ngày một chút,<br><em>tiến bộ thật nhiều.</em></h1>
-        <p>Học từ vựng theo Unit, luyện phản xạ và ôn lại những từ bạn chưa nhớ.</p>
+        <p>Học từ vựng và ngữ pháp theo Unit, luyện phản xạ và ôn lại những từ bạn chưa nhớ.</p>
         <div class="button-row"><button class="primary" data-go="flash">Học Flashcard <span aria-hidden="true">→</span></button><button class="secondary" data-go="exercises">Làm bài tập</button></div>
       </div>
       <div class="daily-panel">
@@ -44,6 +44,7 @@
     <div class="section-heading"><div><h2>Khám phá bài học</h2><p id="libraryMeta"></p></div></div>
     <div class="module-grid">
       <button class="module exercise-module" data-go="exercises"><span class="module-icon rose">✎</span><h3>Bài tập giáo trình</h3><p>145 Unit · 566 nhóm bài tập. Làm bài, nghe, dịch và đối chiếu đáp án.</p><span class="module-link">Mở bài tập →</span></button>
+      <button class="module grammar-module" data-go="grammar"><span class="module-icon lilac">Aa</span><h3>Ngữ pháp theo Unit</h3><p>145 chủ điểm · Giải thích tiếng Việt, cấu trúc, ví dụ và luyện tập.</p><span class="module-link">Học ngữ pháp →</span></button>
       <button class="module" data-go="study"><span class="module-icon rose">📚</span><h3>Từ vựng theo Unit</h3><p>Nghĩa, ví dụ song ngữ và phát âm Anh–Anh / Anh–Mỹ.</p><span class="module-link">Học từ vựng →</span></button>
       <button class="module" data-go="flash"><span class="module-icon lilac">▤</span><h3>Flashcard</h3><p>Lật thẻ ghi nhớ và tự đánh giá mức độ thuộc từ.</p><span class="module-link">Luyện ghi nhớ →</span></button>
       <button class="module" data-go="quizSetup"><span class="module-icon peach">⚡</span><h3>Kiểm tra phản xạ</h3><p>Trắc nghiệm nhanh Anh–Việt, Việt–Anh hoặc hỗn hợp.</p><span class="module-link">Làm bài kiểm tra →</span></button>
@@ -54,8 +55,29 @@
   </section>
   <section id="studyScreen" class="screen" hidden>
     <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Học từ vựng</h1><p>Chọn Unit hoặc tìm một từ cần học.</p></div>
-    <div class="toolbar"><label>Unit <select id="studyUnitSelect" aria-label="Chọn Unit"></select></label><div id="studyTabs" class="tabs" hidden></div><input type="search" id="studySearch" placeholder="Tìm từ hoặc nghĩa tiếng Việt..." aria-label="Tìm từ vựng"></div>
+    <div class="toolbar"><label>Unit <select id="studyUnitSelect" aria-label="Chọn Unit"></select></label><input type="search" id="studySearch" placeholder="Tìm từ hoặc nghĩa tiếng Việt..." aria-label="Tìm từ vựng"></div>
+    <div class="toolbar study-filters"><label>Tiến độ <select id="studyStatus"><option value="all">Tất cả</option><option value="new">Chưa luyện</option><option value="due">Đến hạn ôn</option><option value="weak">Từ yếu</option><option value="known">Đã nhớ</option></select></label><label>Nguồn từ <select id="studyKind"><option value="all">Tất cả</option><option value="original">Bộ từ cũ</option><option value="extra">Từ mở rộng</option></select></label><button class="secondary small" id="studyGrammar">Học ngữ pháp Unit này</button></div>
     <div id="studyCount" class="muted result-count" aria-live="polite"></div><div id="studyGrid" class="study-grid"></div>
+    <div id="studyPagination" class="exercise-navigation" hidden><button class="secondary" id="studyPrevPage">← Trang trước</button><span id="studyPageStatus" class="muted"></span><button class="secondary" id="studyNextPage">Trang sau →</button></div>
+  </section>
+  <section id="grammarScreen" class="screen" hidden>
+    <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Học ngữ pháp</h1><p id="grammarTotal"></p></div>
+    <div class="panel grammar-toolbar">
+      <label>Chọn Unit<select id="grammarUnit"></select></label>
+      <label>Tìm chủ điểm<input type="search" id="grammarSearch" placeholder="Ví dụ: hiện tại hoàn thành, passive..." autocomplete="off"></label>
+      <div id="grammarMatches" class="grammar-matches" hidden></div>
+    </div>
+    <div class="panel grammar-lesson">
+      <div class="exercise-header"><span class="tag" id="grammarCurrentStatus"></span></div>
+      <h2 id="grammarTitle"></h2><h3>Khi nào sử dụng?</h3><p id="grammarRule"></p>
+      <h3>Cấu trúc</h3><div id="grammarPattern" class="grammar-pattern"></div>
+      <h3>Ví dụ</h3><div class="grammar-example"><strong id="grammarExample"></strong><p id="grammarTranslation" class="muted"></p><button class="secondary small" id="grammarListen">🔊 Nghe ví dụ</button></div>
+    </div>
+    <div class="panel grammar-practice">
+      <h2>Luyện nhanh</h2><p class="muted">Chọn đáp án đúng để củng cố cấu trúc.</p><p id="grammarQuestion" class="grammar-question"></p><div id="grammarAnswers" class="grammar-answers"></div><div id="grammarFeedback" role="status" hidden></div><button class="secondary small" id="grammarReplay" hidden>Luyện lại</button>
+      <div class="button-row grammar-links"><button class="primary" id="grammarExercise">Làm bài tập Unit này →</button><button class="secondary" id="grammarVocab">Học từ vựng Unit này</button></div>
+    </div>
+    <div class="exercise-navigation"><button class="secondary" id="grammarPrev">← Unit trước</button><button class="primary" id="grammarNext">Unit sau →</button></div>
   </section>
   <section id="flashScreen" class="screen narrow" hidden>
     <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Flashcard</h1><p>Nhớ nghĩa trước khi lật thẻ, sau đó tự đánh giá.</p></div>
@@ -121,7 +143,7 @@
         <label for="exerciseGroup">Chọn bài<select id="exerciseGroup"></select></label>
         <label for="exerciseAccent">Giọng đọc<select id="exerciseAccent"><option value="en-GB">Anh–Anh (UK)</option><option value="en-US">Anh–Mỹ (US)</option></select></label>
       </div>
-      <div class="button-row"><button id="exercisePrevUnit" class="secondary small">← Unit trước</button><button id="exerciseNextUnit" class="secondary small">Unit sau →</button><button id="exerciseVocab" class="secondary small">Từ vựng Unit này</button></div>
+      <div class="button-row"><button id="exercisePrevUnit" class="secondary small">← Unit trước</button><button id="exerciseNextUnit" class="secondary small">Unit sau →</button><button id="exerciseVocab" class="secondary small">Từ vựng Unit này</button><button id="exerciseGrammar" class="secondary small">Ngữ pháp Unit này</button></div>
       <p class="muted" id="exerciseMeta" role="status"></p>
     </div>
     <div id="exerciseBody" class="exercise-body" aria-live="polite"></div>
@@ -137,14 +159,15 @@
       <div class="panel"><h2>Tiến độ theo Unit</h2><div id="unitProgress" class="list"></div></div>
     </div>
     <div class="panel history-panel"><h2>Tiến độ bài tập giáo trình</h2><p id="exerciseProgressSummary" class="muted"></p><div class="meter" style="margin-top:12px"><span id="exerciseProgressMeter"></span></div><button class="text-link" data-go="exercises">Tiếp tục làm bài →</button></div>
+    <div class="panel history-panel"><h2>Tiến độ ngữ pháp</h2><p id="grammarProgressSummary" class="muted"></p><div class="meter" style="margin-top:12px"><span id="grammarProgressMeter"></span></div><button class="text-link" data-go="grammar">Tiếp tục học ngữ pháp →</button></div>
     <div class="panel history-panel"><h2>Lịch sử kiểm tra</h2><div id="quizHistory" class="list"></div></div>
     <div class="panel storage-panel"><div><h2>Dữ liệu học tập</h2><p class="muted">Sao lưu trước khi đổi máy hoặc xóa dữ liệu duyệt web.</p><p id="storageNotice" class="muted" role="status"></p></div><div class="button-row"><button id="exportProgress" class="secondary">Xuất bản sao</button><button id="importProgress" class="secondary">Nhập bản sao</button><input id="importFile" type="file" accept="application/json,.json" hidden><button id="resetProgress" class="danger">Xóa tiến độ</button></div></div>
   </section>
   <noscript><p class="empty">RiLearn cần JavaScript để học và kiểm tra từ vựng.</p></noscript>
 </main>
-<nav class="mobile-nav" aria-label="Điều hướng trên điện thoại"><button data-go="home"><span>⌂</span>Trang chủ</button><button data-go="study"><span>▤</span>Từ vựng</button><button data-go="quizSetup"><span>⚡</span>Kiểm tra</button><button data-go="exercises"><span>✎</span>Bài tập</button><button data-go="progress"><span>▥</span>Tiến độ</button></nav>
-<footer>RiLearn · Học theo nhịp của bạn <span>v1.2.1</span></footer>
-<script defer src="data/unit1.js"></script><script defer src="data/unit2.js"></script><script defer src="data/unit3.js"></script><script defer src="data/unit4.js"></script><script defer src="data/unit5-145.js"></script><script defer src="data/index.js"></script><script defer src="data/course.js"></script><script defer src="data/curated.js"></script>
-<script defer src="js/progress.js"></script><script defer src="js/audio.js"></script><script defer src="js/study.js"></script><script defer src="js/story.js"></script><script defer src="js/flashcard.js"></script><script defer src="js/quiz.js"></script><script defer src="js/exercises.js"></script><script defer src="js/app.js"></script>
+<nav class="mobile-nav" aria-label="Điều hướng trên điện thoại"><button data-go="home"><span>⌂</span>Trang chủ</button><button data-go="study"><span>▤</span>Từ vựng</button><button data-go="grammar"><span>Aa</span>Ngữ pháp</button><button data-go="quizSetup"><span>⚡</span>Kiểm tra</button><button data-go="exercises"><span>✎</span>Bài tập</button><button data-go="progress"><span>▥</span>Tiến độ</button></nav>
+<footer>RiLearn · Học theo nhịp của bạn <span>v1.3</span></footer>
+<script defer src="data/unit1.js"></script><script defer src="data/unit2.js"></script><script defer src="data/unit3.js"></script><script defer src="data/unit4.js"></script><script defer src="data/unit5-145.js"></script><script defer src="data/vocab-extra.js"></script><script defer src="data/index.js"></script><script defer src="data/course.js"></script><script defer src="data/curated.js"></script><script defer src="data/grammar.js"></script>
+<script defer src="js/progress.js"></script><script defer src="js/audio.js"></script><script defer src="js/study.js"></script><script defer src="js/story.js"></script><script defer src="js/flashcard.js"></script><script defer src="js/quiz.js"></script><script defer src="js/exercises.js"></script><script defer src="js/grammar.js"></script><script defer src="js/app.js"></script>
 </body>
 </html>

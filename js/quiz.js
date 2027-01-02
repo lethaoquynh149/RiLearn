@@ -4,7 +4,7 @@ let quiz=null,ticker=null,nextTimer=null;
 function filterQuizUnits(){const query=$('#quizUnitSearch').value.trim().toLowerCase();$('#quizUnits').querySelectorAll('button').forEach(b=>{const n=Number(b.dataset.value.replace('unit',''));const title=RI_COURSE[n-1]?.title||'';b.hidden=!!query&&!('unit '+n+' '+title).toLowerCase().includes(query);});}
 function initQuiz(){
   const units=$('#quizUnits');
-  UNITS_LIST.forEach(u=>{const b=action(u.name,'choice',()=>{if(quizSettings.units.has(u.id)){if(quizSettings.units.size>1)quizSettings.units.delete(u.id);}else quizSettings.units.add(u.id);renderQuizSetup();});b.dataset.value=u.id;b.append(el('small','',u.words.length+' từ'));units.append(b);});
+  UNITS_LIST.forEach(u=>{const b=action(u.name,'choice',()=>{if(quizSettings.units.has(u.id)){if(quizSettings.units.size>1)quizSettings.units.delete(u.id);}else quizSettings.units.add(u.id);renderQuizSetup();});b.dataset.value=u.id;b.append(el('small','',VOCAB_DATA.filter(w=>w.unit===u.id).length+' từ'));units.append(b);});
   for(const [selector,key] of [['#quizDirections','mode'],['#quizCounts','count'],['#quizTimes','seconds']]){
     $(selector).querySelectorAll('button').forEach(b=>b.onclick=()=>{quizSettings[key]=key==='seconds'?Number(b.dataset.value):b.dataset.value;renderQuizSetup();});
   }

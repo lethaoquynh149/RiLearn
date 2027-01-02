@@ -32,7 +32,8 @@ function initExercises(){
   $('#exerciseGroup').onchange=()=>{exerciseGroupIndex=Number($('#exerciseGroup').value);renderExerciseGroup();};
   $('#exercisePrevUnit').onclick=()=>selectExerciseUnit(exerciseUnit-1);
   $('#exerciseNextUnit').onclick=()=>selectExerciseUnit(exerciseUnit+1);
-  $('#exerciseVocab').onclick=()=>{studyUnit='unit'+exerciseUnit;navigate('study');};
+  $('#exerciseVocab').onclick=()=>{studyUnit='unit'+exerciseUnit;studyPage=1;$('#studySearch').value='';$('#studyStatus').value='all';$('#studyKind').value='all';navigate('study');};
+  $('#exerciseGrammar').onclick=()=>{grammarUnit=exerciseUnit;navigate('grammar');};
   $('#exercisePrevGroup').onclick=()=>stepExercise(-1);
   $('#exerciseNextGroup').onclick=()=>stepExercise(1);
 }
@@ -71,11 +72,56 @@ function renderExerciseGroup(){
   $('#exerciseBody').replaceChildren(panel);
   if(curated)renderCuratedGroup(group,curated,record,panel);else renderSourceGroup(group,record,panel);
 }
-function normAnswer(text){
-  // Accept common full/contracted forms, punctuation, capitalization, UK/US spelling.
-  return String(text).toLowerCase().normalize('NFKC').replace(/[’‘]/g,"'").replace(/^'s\b/g,'is').replace(/^'re\b/g,'are').replace(/\bcan't\b/g,'cannot').replace(/\bcan not\b/g,'cannot').replace(/\bwon't\b/g,'will not').replace(/\bshan't\b/g,'shall not').replace(/\b(\w+)n't\b/g,'$1 not').replace(/\bi'm\b/g,'i am').replace(/\b(you|we|they)'re\b/g,'$1 are').replace(/\b(he|she|it|what|who|where|everybody|the weather)'s\b/g,'$1 is').replace(/\b(\w+)'ve\b/g,'$1 have').replace(/\b(\w+)'ll\b/g,'$1 will').replace(/[^\p{L}\p{N}\s']/gu,' ').replace(/\s+/g,' ').trim();
+// Compare complete token sequences, not fuzzy substrings. Preserve possessives.
+function answerTokens(value){
+  return String(value??'').normalize('NFKC').toLowerCase().replace(/[’‘ʼ`]/g,"'")
+    .replace(/[^\p{L}\p{N}\s']/gu,' ').trim().replace(/\s+/g,' ').split(' ').filter(Boolean);
 }
-function matchesAnswer(value,accepted){const n=normAnswer(value);return !!n&&accepted.some(a=>normAnswer(a)===n);}
+function answerVariants(value){
+  const tokens=answerTokens(value);
+  const negatives={ "can't":'cannot',"cannot":'cannot',"won't":'will not',"shan't":'shall not',"ain't":"ain't" };
+  const helpers={m:['am'],re:['are'],ve:['have'],ll:['will'],d:['had','would'],s:['is','has']};
+  const pronouns=/^(i|you|he|she|it|we|they|who|what|where|when|how|that|there|here|everyone|everybody|someone|somebody|nobody|something|everything)$/;
+  const participle=/^(been|gone|done|seen|had|made|got|gotten|taken|written|read|heard|lost|found|left|said|told|bought|brought|broken|eaten|drunk|known|come|given|put|run|finished|started|changed|arrived)$/;
+  let combinations=[''];
+  for(let i=0;i<tokens.length;i++){
+    const token=tokens[i],next=tokens[i+1]||'';
+    let options=[token];
+    if(token==='can'&&next==='not'){options=['cannot'];i++;}
+    else if(token in negatives)options=[negatives[token]];
+    else if(/^(is|are|was|were|do|does|did|have|has|had|could|should|would|must|need|dare|might)n't$/.test(token))options=[token.slice(0,-3)+' not'];
+    else{
+      const match=token.match(/^([a-z]*)'(m|re|ve|ll|d|s)$/);
+      if(match){
+        const [,subject,suffix]=match;
+        // 's may mean is/has, but a noun possessive stays a possessive.
+        // Only expand a non-pronoun 's before an unmistakably verbal form.
+        const verbal=next.endsWith('ing')||participle.test(next)||next==='not';
+        if(!subject||suffix!=='s'||pronouns.test(subject)||verbal){
+          let expansions=helpers[suffix];
+          if(suffix==='s'&&next.endsWith('ing'))expansions=['is'];
+          if(suffix==='s'&&next==='been')expansions=['has'];
+          options=[token,...expansions.map(x=>subject?subject+' '+x:x)];
+        }
+      }
+    }
+    combinations=combinations.flatMap(left=>options.map(right=>(left+' '+right).trim())).slice(0,512);
+  }
+  return new Set(combinations.filter(Boolean));
+}
+function matchesAnswer(value,accepted){
+  const actual=answerVariants(value);
+  return actual.size>0&&accepted.some(a=>[...answerVariants(a)].some(v=>actual.has(v)));
+}
+function displayAnswerOptions(accepted){
+  const visible=new Set(accepted);
+  const contractions={is:"’s",are:"’re",am:"’m",have:"’ve",has:"’s",would:"’d",had:"’d",will:"’ll"};
+  for(const a of accepted){
+    const m=a.match(/^(am|is|are|have|has|would|had|will) (.+)$/i);
+    if(m){const short=contractions[m[1].toLowerCase()]+' '+m[2];if(matchesAnswer(short,[a]))visible.add(short);}
+  }
+  return [...visible].join(' / ');
+}
 function listenSentence(text){if('speechSynthesis' in window){if(!sfxEnabled)toggleSFX();speakText(text,$('#exerciseAccent').value);}else alert('Thiết bị này chưa hỗ trợ giọng đọc trình duyệt.');}
 function curatedItem(item,index,group,curated,record,scoreNode){
   const card=el('article','exercise-question'),number=el('span','exercise-number','Câu '+(item.number||index+1));
@@ -92,12 +138,13 @@ function curatedItem(item,index,group,curated,record,scoreNode){
   const translation=el('div','translation-box',item.vi);translation.hidden=true;
   const controls=el('div','exercise-actions');
   const translate=action('Dịch tiếng Việt','secondary small',()=>{translation.hidden=!translation.hidden;translate.textContent=translation.hidden?'Dịch tiếng Việt':'Ẩn bản dịch';});
-  const check=()=>{const values=inputs.map(input=>input.value);record.answers[index]=values;const answered=values.some(v=>v.trim()),correct=values.every((v,i)=>matchesAnswer(v,item.answers[i]));feedback.hidden=false;feedback.className='exercise-check '+(correct?'correct':'incorrect');feedback.textContent=(correct?'✓ Chính xác!':answered?'Chưa khớp đáp án.':'Bạn chưa trả lời.')+'\nĐáp án: '+item.answers.map(a=>a.join(' / ')).join(' · ')+'\n'+item.completed;saveProgress();return correct;};
+  const check=()=>{const values=inputs.map(input=>input.value);record.answers[index]=values;const answered=values.some(v=>v.trim()),correct=values.every((v,i)=>matchesAnswer(v,item.answers[i]));feedback.hidden=false;feedback.className='exercise-check '+(correct?'correct':'incorrect');feedback.textContent=(correct?'✓ Chính xác!':answered?'Chưa khớp đáp án.':'Bạn chưa trả lời.')+'\nĐáp án: '+item.answers.map(displayAnswerOptions).join(' · ')+'\n'+item.completed;saveProgress();return correct;};
   inputs.forEach(input=>{input.oninput=()=>{record.answers[index]=inputs.map(i=>i.value);record.checked=false;record.done=false;feedback.hidden=true;scoreNode.textContent='';saveProgress();};});
   controls.append(action('🔊 Nghe câu hoàn chỉnh','secondary small',()=>listenSentence(item.completed)),translate,action('Kiểm tra câu','secondary small',check));card.append(controls,translation,feedback);
   return {card,check};
 }
 function renderCuratedGroup(group,curated,record,panel){
+  panel.append(el('p','exercise-help','Có thể nhập dạng đầy đủ hoặc viết tắt chuẩn (ví dụ: is taking / ’s taking).'));
   const list=el('div','exercise-list');const score=el('p','exercise-result');const questions=curated.items.map((item,i)=>curatedItem(item,i,group,curated,record,score));
   questions.forEach(q=>list.append(q.card));panel.append(list);
   const bar=el('div','button-row result-actions');

@@ -18,12 +18,12 @@ context.window=context;context.scrollTo=()=>{};vm.createContext(context);
 function run(s){return vm.runInContext(s,context);}
 const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]);
 for(const f of scripts)run(fs.readFileSync(root+f,'utf8'));
-assert.equal(run('VOCAB_DATA.length'),1027);
-assert.equal(run('wordMap.size'),1027);
-assert.match(ids.libraryMeta.textContent,/1027/);assert.equal(run('UNITS_LIST.length'),145);assert.equal(ids.exerciseUnit.options.length,145);
-run('navigate("study")');assert.equal(ids.studyGrid.children.length,45);
-run('studyUnit="unit2";renderStudy()');assert.equal(ids.studyGrid.children.length,70);
-run('studyUnit="unit145";renderStudy()');assert.equal(ids.studyGrid.children.length,6);ids.studySearch.value='<script>' ;run('renderStudy()');assert.match(ids.studyGrid.textContent,/Không tìm/);ids.studySearch.value='';
+assert.equal(run('VOCAB_DATA.length'),7437);
+assert.equal(run('wordMap.size'),7437);
+assert.match(ids.libraryMeta.textContent,/7437/);assert.equal(run('UNITS_LIST.length'),145);assert.equal(ids.exerciseUnit.options.length,145);
+run('navigate("study")');assert.equal(ids.studyGrid.children.length,36);assert.equal(run('filteredStudyWords().length'),90);
+run('studyUnit="unit2";renderStudy()');assert.equal(ids.studyGrid.children.length,36);assert.equal(run('filteredStudyWords().length'),115);
+run('studyUnit="unit145";renderStudy()');assert.equal(ids.studyGrid.children.length,36);assert.equal(run('filteredStudyWords().length'),51);ids.studySearch.value='<script>' ;run('renderStudy()');assert.match(ids.studyGrid.textContent,/Không tìm/);ids.studySearch.value='';
 run('navigate("stories")');assert.ok(ids.storyContent.children.length>2);
 assert.ok(run('document.querySelector("#storyContent").children.some(a=>a.children.some(b=>b.children?.some(c=>c.className==="highlight")))'));
 run('navigate("flash");');assert.equal(ids.flashKnown.disabled,true);run('flashFlipped=true;drawFlash();rateFlash(false)');assert.equal(run('dueWords().length'),1);run('flashFlipped=true;drawFlash();rateFlash(true)');assert.equal(run('progress.days[dayKey()].length'),2);
@@ -45,6 +45,24 @@ assert.equal(run('Object.values(RI_CURATED).reduce((n,g)=>n+g.items.length,0)'),
 assert.equal(run('matchesAnswer("I’m not listening",["I am not listening"])'),true);
 assert.equal(run('matchesAnswer("doesn’t drink",["does not drink"])'),true);
 assert.equal(run('matchesAnswer("do you go",["does he go"])'),false);
+for(const [a,b] of [["  ’s taking  ","is taking"],["is taking","'s taking"],["he’s taking","he is taking"],["isn’t taking","is not taking"],["she's gone","she has gone"],["I'd like","I would like"],["can not go","can't go"],["'re walking","are walking"],["we’ve finished","we have finished"],["John's taking","John is taking"]]){
+ assert.equal(run('matchesAnswer('+JSON.stringify(a)+','+JSON.stringify([b])+')'),true,a+' = '+b);
+}
+for(const [a,b] of [["was taking","is taking"],["has taking","'s taking"],["John's book","John is book"],["taken","taking"],["doesn't drink","don't drink"]]){
+ assert.equal(run('matchesAnswer('+JSON.stringify(a)+','+JSON.stringify([b])+')'),false,a+' != '+b);
+}
+assert.match(run('displayAnswerOptions(["is taking"])'),/’s taking/);
+assert.equal(run('Object.keys(RI_GRAMMAR).length'),145);
+assert.equal(run('Object.values(RI_GRAMMAR).filter(l=>l.length===8&&l[4].includes("__")&&new Set(l.slice(5)).size===3).length'),145);
+for(let n=1;n<=145;n++){run('grammarUnit='+n+';renderGrammar()');assert.equal(ids.grammarAnswers.children.length,3);assert.match(ids.grammarTitle.textContent,new RegExp('Unit '+n+' —'));}
+run('grammarUnit=1;navigate("grammar");checkGrammar(RI_GRAMMAR[1][5],document.querySelector("#grammarAnswers").children[0])');
+assert.match(ids.grammarFeedback.textContent,/Chính xác/);assert.equal(run('progress.grammar[1].done'),true);
+assert.equal(run('validateProgress(JSON.parse(localStorage.getItem(STORAGE_KEY))).grammar[1].done'),true);
+run('studyUnit="all";renderStudy()');assert.equal(run('filteredStudyWords().length'),7437);assert.equal(ids.studyGrid.children.length,36);
+ids.studySearch.value='kien truc su';run('renderStudy()');assert.ok(run('filteredStudyWords().some(w=>w.en==="architect")'));
+ids.studySearch.value='';ids.studyKind.value='extra';run('renderStudy()');assert.equal(run('filteredStudyWords().length'),6410);ids.studyKind.value='all';
+run('studyUnit="unit145";studyPage=2;renderStudy()');assert.equal(ids.studyGrid.children.length,15);assert.equal(ids.studyNextPage.disabled,true);
+
 run('currentSource=RI_SOURCE[1];exerciseUnit=1;exerciseGroupIndex=0;renderExerciseGroup()');
 assert.match(ids.exerciseBody.textContent,/Bài 1.1/);
 run('const rec=sourceRecord("1.1");rec.answers=[["is taking"]];rec.done=true;saveProgress()');
@@ -54,4 +72,4 @@ assert.match(ids.exerciseBody.textContent,/Bài 145.4/);
 assert.match(ids.exerciseBody.textContent,/Nghe và dịch câu/);
 assert.equal(ids.exerciseNextGroup.disabled,true);
 console.log('PASS: 145 units, 566 source exercise groups, 141 interactive graded items, answer normalization, persisted exercise answers, first/last exercise screens.');
-console.log('PASS: initialization, 1027 unique words, unit search, story highlight, flashcards, review, random choice uniqueness, scoring, retries, timeout, history, LocalStorage serialization, invalid import validation.');
+console.log('PASS: initialization, 7437 unique word records; 145 grammar lessons and expansion filters, unit search, story highlight, flashcards, review, random choice uniqueness, scoring, retries, timeout, history, LocalStorage serialization, invalid import validation.');
