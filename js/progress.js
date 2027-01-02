@@ -115,7 +115,8 @@ function renderProgress(){
     const list=el('div','exercise-history-list');
     attempted.sort(([a],[b])=>Number(a.split('.')[0])-Number(b.split('.')[0])||Number(a.split('.')[1])-Number(b.split('.')[1])).forEach(([id,rec])=>{
       const result=exerciseGradeSummary(id),row=el('div','list-row'),info=el('div');
-      const status=result?.checked?(result.self?'Tự chấm: ':'Điểm đã chấm: ')+result.correct+'/'+result.checked+(result.checked<result.total?' · '+result.checked+'/'+result.total+' câu đã chấm':''):rec.done?'Đã hoàn thành · chưa có điểm':'Đang làm';
+      let status=result?.checked?(result.self?'Tự chấm: ':'Điểm đã chấm: ')+result.correct+'/'+result.checked+(result.checked<result.total?' · '+result.checked+'/'+result.total+' câu đã chấm':''):rec.done?'Đã hoàn thành · chưa có điểm':'Đang làm';
+      const manual=activeSelfReview(id,rec);if(manual&&result&&!result.self)status+=' · Tự chấm cũ: '+manual.correct+'/'+manual.total;
       info.append(el('strong','','Bài '+id),el('p','muted',status));row.append(info,action('Xem lại →','secondary small',()=>openExerciseById(id)));list.append(row);
     });history.append(list);
   }

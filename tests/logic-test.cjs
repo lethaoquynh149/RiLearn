@@ -47,7 +47,7 @@ assert.equal(run('exercisePackPath(1)'), 'data/exercise-packs/pack-001-005.js');
 assert.equal(run('exercisePackPath(145)'), 'data/exercise-packs/pack-141-145.js');
 assert.equal(run('Object.values(RI_SOURCE).flatMap(u=>u.groups).filter(g=>g.image.startsWith("data:image/webp;base64,")).length'),566);
 assert.equal(run('Object.values(RI_SOURCE).reduce((n,u)=>n+u.groups.length,0)'),566);
-assert.equal(run('Object.values(RI_CURATED).reduce((n,g)=>n+g.items.length,0)'),141);
+assert.equal(run('Object.values(RI_CURATED).reduce((n,g)=>n+g.items.length,0)'),282);
 assert.equal(run('matchesAnswer("I’m not listening",["I am not listening"])'),true);
 assert.equal(run('matchesAnswer("doesn’t drink",["does not drink"])'),true);
 assert.equal(run('matchesAnswer("do you go",["does he go"])'),false);
@@ -93,7 +93,44 @@ assert.match(ids.exerciseBody.textContent,/Đã chấm 5\/6 câu/);
 // A v2.1 saved completed exercise is reconstructed without modifying its answers.
 run('progress.exercises["1.1"]={draft:"",answers:[["is taking"]],checked:true,done:true};delete progress.exerciseReviews["1.1"];renderExerciseGroup()');
 assert.equal(run('progress.exerciseReviews["1.1"].items[0].correct'),true);assert.equal(run('progress.exercises["1.1"].answers[0][0]'),'is taking');
+// All original group IDs stay stable. New groups correspond to existing
+// textbook groups; their numbered questions, answers and translation are populated.
+assert.equal(run('Object.keys(RI_CURATED).length'),39);
+assert.equal(run('Object.values(RI_SOURCE).filter(u=>u.id<=10).flatMap(u=>u.groups).filter(g=>!RI_CURATED[g.id]).map(g=>g.id).join(",")'),'8.3');
+assert.equal(run('Object.entries(RI_CURATED).filter(([id])=>Number(id.split(".")[0])>=5).every(([id,g])=>g.items.every((item,i)=>item.number&&item.vi&&item.completed&&!item.completed.includes("___")&&gradeItem(item,item.answers.map(a=>a[0])).correct&&item.answers.every(a=>a.every(v=>matchesAnswer(v,a)))))'),true);
+assert.equal(run('speechText("LAURA and JaMES: SUE likes TV in the US and UK.")'),'Laura and James: Sue likes TV in the US and UK.');
+assert.equal(run('speechText("I met Laura in the USA.")'),'I met Laura in the USA.');
+let spoken;
+context.SpeechSynthesisUtterance=function(text){this.text=text;};
+context.speechSynthesis={cancel(){},getVoices(){return [{lang:'en-GB'},{lang:'en-US'}]},speak(utter){spoken=utter;}};
+run('speakText("LAURA met JaMES.", "en-GB")');assert.equal(spoken.text,'Laura met James.');assert.equal(spoken.lang,'en-GB');assert.equal(spoken.voice.lang,'en-GB');
+run('speakText("LAURA likes TV.", "en-US")');assert.equal(spoken.text,'Laura likes TV.');assert.equal(spoken.voice.lang,'en-US');
+// A v2.2 source-only group already has stored answers, a manual score and
+// completion. Opening, grading, and restarting new interactive questions must
+// not rewrite or remove any of that self-learning data.
+run('progress.exercises["5.1"]={draft:"2. had; 3. walked to work",answers:[],checked:false,done:true};reviewFor("5.1").self={correct:3,total:4,draftStamp:draftStamp(progress.exercises["5.1"].draft),at:123};reviewFor("5.1").answerOpen=true;saveProgress();currentSource=RI_SOURCE[5];exerciseUnit=5;exerciseGroupIndex=0;renderExerciseGroup()');
+assert.match(ids.exerciseBody.textContent,/Bài tự luyện đã lưu trước khi nâng cấp/);
+assert.match(ids.exerciseBody.textContent,/2. had; 3. walked to work/);
+assert.match(ids.exerciseBody.textContent,/Điểm tự chấm đã lưu: 3\/4/);
+assert.match(ids.exerciseBody.textContent,/Bài tương tác: chưa chấm điểm/);
+assert.equal(run('exerciseGradeSummary("5.1").self'),true);
+const manualBefore=run('JSON.stringify(progress.exerciseReviews["5.1"].self)');
+exerciseInputs()[0].value='had';exerciseInputs()[0].oninput();buttons('Kiểm tra câu')[0].onclick();
+assert.match(ids.exerciseBody.textContent,/Đã chấm 1\/11 câu/);
+assert.equal(run('progress.exercises["5.1"].done'),true);
+assert.equal(run('JSON.stringify(progress.exerciseReviews["5.1"].self)'),manualBefore);
+run('navigate("progress")');assert.match(ids.exerciseHistory.textContent,/Tự chấm cũ: 3\/4/);
 run('currentSource=RI_SOURCE[5];exerciseUnit=5;exerciseGroupIndex=0;renderExerciseGroup()');
+buttons('Làm lại bài')[0].onclick();
+assert.equal(run('JSON.stringify(progress.exerciseReviews["5.1"].self)'),manualBefore);
+assert.equal(run('progress.exercises["5.1"].draft'),'2. had; 3. walked to work');
+assert.equal(run('progress.exercises["5.1"].done'),true);
+assert.equal(run('exerciseGradeSummary("5.1").self'),true);
+// 8.3 is personal free writing. Preserve self-check + saved score rather than
+// incorrectly marking valid personal sentences as wrong.
+run('currentSource=RI_SOURCE[8];exerciseUnit=8;exerciseGroupIndex=2;renderExerciseGroup()');
+assert.match(ids.exerciseBody.textContent,/Viết bốn câu đúng về bản thân/);
+assert.match(ids.exerciseBody.textContent,/Nghe và dịch các câu mẫu/);
 const sourceDraft=descendants(ids.exerciseBody,n=>n.className==='exercise-draft')[0];
 sourceDraft.value='1. example';sourceDraft.oninput();
 const numbers=descendants(ids.exerciseBody,n=>n.tag==='input'&&n.type==='number');
@@ -109,5 +146,5 @@ run('currentSource=RI_SOURCE[145];exerciseUnit=145;exerciseGroupIndex=3;renderEx
 assert.match(ids.exerciseBody.textContent,/Bài 145.4/);
 assert.match(ids.exerciseBody.textContent,/Nghe và dịch câu/);
 assert.equal(ids.exerciseNextGroup.disabled,true);
-console.log('PASS: 145 units, 566 source exercise groups, 141 interactive graded items, answer normalization, persisted exercise answers, first/last exercise screens.');
+console.log('PASS: 145 units, 566 source exercise groups, 282 interactive graded items, answer normalization, persisted exercise answers, first/last exercise screens.');
 console.log('PASS: initialization, 7437 unique word records; 145 grammar lessons and expansion filters, unit search, flashcards, review, random choice uniqueness, scoring, retries, timeout, history, LocalStorage serialization, invalid import validation.');

@@ -115,12 +115,23 @@ let bgmEnabled = false, sfxEnabled = true, audioCtx = null, bgmInterval = null, 
       }
     }
 
+    // PDF character labels are often ALL CAPS or mixed small caps (JaMES).
+    // Change only known character names, not acronyms (UK, US, TV, etc.),
+    // or the displayed text, saved answers, and vocabulary keys.
+    const SPEECH_NAMES = new Set('amy anna alan ben dave david dan emily gary james jane jessica joe judy julia karen kate laura lisa maria martin mike nicky patrick paul rachel sally sam sarah sophie steve sue tanya tina tom'.split(' '));
+    function speechText(text) {
+      return String(text ?? '').normalize('NFC').replace(/\b[A-Za-z]{2,20}\b/g, word => {
+        const lower = word.toLowerCase();
+        return SPEECH_NAMES.has(lower) && word !== lower ? lower[0].toUpperCase() + lower.slice(1) : word;
+      });
+    }
+
     // ==================== SPEECH SYNTHESIS (UK / US) ====================
     function speakText(text, lang = "en-US") {
       if (!sfxEnabled || !("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
+        const utter = new SpeechSynthesisUtterance(speechText(text));
         utter.lang = lang;
         utter.rate = 0.92;
         utter.pitch = 1.02;
