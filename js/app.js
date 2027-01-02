@@ -6,6 +6,7 @@ function shuffle(list){const result=[...list];for(let i=result.length-1;i>0;i--)
 let activeScreen='home';
 function showScreen(name){
   if(activeScreen==='quiz'&&name!=='quiz')clearQuizTimers();
+  if(lookupIsOpen())closeWordLookup();
   if('speechSynthesis' in window)speechSynthesis.cancel();
   activeScreen=name;
   document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==name+'Screen');
@@ -28,7 +29,7 @@ function navigate(name){
   if(name==='exercises')openExercises();
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
-initStudy();initFlash();initQuiz();initProgress();initExercises();initGrammar();initAdmin();initAccount();
+initStudy();initFlash();initQuiz();initProgress();initExercises();initLookup();initGrammar();initAdmin();initAccount();
 $('#libraryMeta').textContent=UNITS_LIST.length+' Unit · '+VOCAB_DATA.length+' mục từ vựng';
 showScreen('home');updateHome();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -148,3 +148,40 @@ assert.match(ids.exerciseBody.textContent,/Nghe và dịch câu/);
 assert.equal(ids.exerciseNextGroup.disabled,true);
 console.log('PASS: 145 units, 566 source exercise groups, 282 interactive graded items, answer normalization, persisted exercise answers, first/last exercise screens.');
 console.log('PASS: initialization, 7437 unique word records; 145 grammar lessons and expansion filters, unit search, flashcards, review, random choice uniqueness, scoring, retries, timeout, history, LocalStorage serialization, invalid import validation.');
+
+// Quick dictionary (no database or progress mutations). Load data packs in the
+// VM as a browser would from the same origin, avoiding external network calls.
+(async()=>{
+  for(const file of fs.readdirSync(root+'data/dictionary').filter(f=>f.startsWith('pack-')))run(fs.readFileSync(root+'data/dictionary/'+file,'utf8'));
+  const tokens=run(`(()=>{const words=new Set(),add=s=>{for(const m of String(s??'').matchAll(lookupWordPattern()))words.add(lookupNorm(m[0]));};for(const unit of Object.values(RI_SOURCE))for(const g of unit.groups){for(const l of g.lines)add(exerciseReadableText(l));add(exerciseReadableText(g.key));add(g.title);}for(const g of Object.values(RI_CURATED)){for(const i of g.items){add(i.prompt);add(i.completed);for(const a of i.answers)for(const v of a)add(v);}if(g.intro)add(g.intro);if(g.choices)Object.values(g.choices).forEach(add);}return [...words];})()`);
+  const coverage=await run(`(async()=>{let resolved=0,fragments=0;const missing=[];for(const word of ${JSON.stringify(tokens)}){const result=await lookupDetails(word);if(result.rows.length)resolved++;else if(result.ocr)fragments++;else missing.push(word);}return {resolved,fragments,missing};})()`);
+  console.log('Dictionary coverage:',tokens.length,JSON.stringify(coverage));
+  assert.ok(coverage.resolved/tokens.length>0.99);
+  const cross=await run('lookupDetails("cross")');
+  assert.ok(cross.rows.some(r=>r.pos==='v'&&r.vi.some(s=>s.includes('băng qua'))));assert.ok(cross.rows.some(r=>r.pos==='n'));
+  const taking=await run('lookupDetails("taking")');assert.ok(taking.rows.some(r=>r.head==='take'&&r.pos==='v'));
+  const went=await run('lookupDetails("went")');assert.ok(went.rows.some(r=>r.head==='go'));
+  const dont=await run('lookupDetails("don’t")');assert.ok(dont.rows.some(r=>r.pos==='contraction'&&r.vi[0].includes('do not')));
+  const laura=await run('lookupDetails("LAURA")');assert.ok(laura.rows.some(r=>r.pos==='name'));
+  const possessive=await run('lookupDetails("Laura’s")');assert.ok(possessive.rows.some(r=>r.pos==='poss'));
+  const grammar=await run('lookupDetails("because")');assert.ok(grammar.rows.some(r=>r.pos==='conj'&&r.vi[0].includes('bởi vì')));
+  assert.equal(run('exerciseReadableText("a diff icult traff ic jam with coff ee")'),'a difficult traffic jam with coffee');
+  run('currentSource=RI_SOURCE[1];exerciseUnit=1;exerciseGroupIndex=0;activeScreen="exercises";renderExerciseGroup()');
+  const before=run('JSON.stringify(progress)');
+  const words=descendants(ids.exerciseBody,n=>n.className==='lookup-word');
+  assert.ok(words.length>10);
+  const crossButton=words.find(n=>n.textContent==='road');assert.ok(crossButton);
+  await crossButton.onclick();
+  assert.equal(ids.lookupTitle.textContent,'road');
+  assert.match(ids.lookupDetails.textContent,/Nghĩa theo từ loại/);
+  assert.match(ids.lookupDetails.textContent,/đường/);
+  assert.match(ids.lookupIPA.textContent,/UK/);assert.match(ids.lookupIPA.textContent,/US/);
+  ids.lookupSpeakUK.onclick();assert.equal(spoken.text,'road');assert.equal(spoken.lang,'en-GB');
+  ids.lookupSpeakUS.onclick();assert.equal(spoken.lang,'en-US');
+  assert.equal(run('JSON.stringify(progress)'),before);
+  run('closeWordLookup()');assert.equal(run('lookupIsOpen()'),false);
+  run('currentSource=RI_SOURCE[145];exerciseUnit=145;exerciseGroupIndex=3;renderExerciseGroup()');
+  assert.ok(descendants(ids.exerciseBody,n=>n.className==='lookup-word').length>0);
+  assert.match(ids.exerciseBody.textContent,/Nghe và dịch câu/);
+  console.log('PASS: exercise-wide clickable words, local definitions by POS, aliases, contractions, names, UK/US speech, OCR cleanup and read-only progress.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

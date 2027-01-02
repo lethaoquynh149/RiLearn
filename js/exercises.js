@@ -5,7 +5,7 @@ let translatorPromise,exerciseViewSignature='';
 function exerciseGroupSignature(id){return JSON.stringify([progress.exercises[id],progress.exerciseReviews[id]]);}
 function rememberExerciseView(id){exerciseViewSignature=exerciseGroupSignature(id);}
 function refreshExerciseAfterSync(){
-  if(activeScreen!=='exercises'||!currentSource)return;
+  if(activeScreen!=='exercises'||!currentSource||lookupIsOpen())return;
   const g=currentSource.groups[exerciseGroupIndex];if(!g)return;
   currentSource.groups.forEach((group,i)=>{const option=$('#exerciseGroup').options[i];if(option)option.textContent=exerciseOptionText(group.id);});
   if(exerciseGroupSignature(g.id)===exerciseViewSignature)return;
@@ -105,9 +105,11 @@ function renderExerciseGroup(){
   $('#exerciseNextGroup').disabled=exerciseUnit===145&&exerciseGroupIndex===currentSource.groups.length-1;
   const curated=RI_CURATED[group.id],record=sourceRecord(group.id);
   $('#exerciseMeta').textContent='Trang sách '+currentSource.page+' · Bài '+(exerciseGroupIndex+1)+'/'+currentSource.groups.length+' · '+(curated?'Chấm tự động / dịch Việt có sẵn':'Bài gốc / tự đối chiếu');
-  const panel=el('div','panel'),head=el('div','exercise-header');head.append(el('h2','','Bài '+group.id),el('span','tag',curated?'Tương tác':'Tự luyện'));panel.append(head,el('p','',curated?curated.title:group.title));
+  const panel=el('div','panel'),head=el('div','exercise-header');head.append(el('h2','','Bài '+group.id),el('span','tag',curated?'Tương tác':'Tự luyện'));panel.append(head,curated?el('p','',curated.title):lookupLine('p','',group.title,group.title,true));
   const imageDetails=el('details','exercise-source');imageDetails.open=!curated||curated.showSource||['1.1','4.2'].includes(group.id);imageDetails.append(el('summary','','Xem bài tập trong sách'));
-  const img=el('img');img.src=group.image;img.alt='Bài '+group.id+' trong giáo trình, trang '+currentSource.page;img.loading='lazy';imageDetails.append(img);panel.append(imageDetails);
+  const img=el('img');img.src=group.image;img.alt='Bài '+group.id+' trong giáo trình, trang '+currentSource.page;img.loading='lazy';imageDetails.append(img);
+  if(curated){const textDetails=el('details','exercise-source lookup-source-text');textDetails.append(el('summary','','Văn bản trích từ sách · chạm từ để tra nghĩa'));for(const line of group.lines||[])textDetails.append(lookupLine('p','',line,line,true));imageDetails.append(textDetails);}
+  panel.append(imageDetails);
   $('#exerciseBody').replaceChildren(panel);
   if(curated){renderLegacyManual(group,record,panel);renderCuratedGroup(group,curated,record,panel);}else renderSourceGroup(group,record,panel);
   rememberExerciseView(group.id);
@@ -165,7 +167,7 @@ function displayAnswerOptions(accepted){
 function listenSentence(text){if('speechSynthesis' in window){if(!sfxEnabled)toggleSFX();speakText(text,$('#exerciseAccent').value);}else alert('Thiết bị này chưa hỗ trợ giọng đọc trình duyệt.');}
 function curatedItem(item,index,group,curated,record,onScore){
   const card=el('article','exercise-question'),number=el('span','exercise-number','Câu '+(item.number||index+1));
-  card.append(number,el('p','prompt',item.prompt));const fields=el('div','exercise-fields'),inputs=[];
+  card.append(number,lookupLine('p','prompt',item.prompt));const fields=el('div','exercise-fields'),inputs=[];
   item.answers.forEach((accepted,part)=>{
     let input;
     if(curated.choices){input=el('select');input.append(new Option('Chọn câu phù hợp',''));Object.entries(curated.choices).forEach(([k,v])=>input.append(new Option(k+'. '+v,k)));}
@@ -182,7 +184,8 @@ function curatedItem(item,index,group,curated,record,onScore){
   const showGrade=g=>{
     if(!g){feedback.hidden=true;return;}
     feedback.hidden=false;feedback.className='exercise-check '+(g.correct?'correct':'incorrect');
-    feedback.textContent=(g.correct?'✓ Chính xác! · 1/1 điểm':g.inputs.some(v=>v.trim())?'Chưa khớp đáp án · 0/1 điểm':'Bạn chưa trả lời · 0/1 điểm')+'\nĐáp án: '+g.solution+'\n'+g.completed;
+    feedback.replaceChildren(document.createTextNode((g.correct?'✓ Chính xác! · 1/1 điểm':g.inputs.some(v=>v.trim())?'Chưa khớp đáp án · 0/1 điểm':'Bạn chưa trả lời · 0/1 điểm')+'\nĐáp án: '));
+    lookupText(feedback,g.solution,g.completed);feedback.append(document.createTextNode('\n'));lookupText(feedback,g.completed);
   };
   const check=(deferSave=false)=>{
     const values=read();record.answers[index]=values;
@@ -214,17 +217,22 @@ function renderLegacyManual(group,record,panel){
   if(record.draft.trim())details.append(el('pre','key-block',record.draft));
   if(self)details.append(el('p','exercise-result','Điểm tự chấm đã lưu: '+self.correct+'/'+self.total+' ('+Math.round(self.correct/self.total*100)+'%).'));
   else if(record.done&&!record.checked)details.append(el('p','muted','Đã hoàn thành bản tự luyện.'));
-  if(group.key)details.append(el('p','muted','Đáp án sách:'),el('pre','key-block',group.key));
+  if(group.key)details.append(el('p','muted','Đáp án sách:'),lookupLine('pre','key-block',group.key,group.key,true));
   details.append(el('p','muted','Bản tự luyện được giữ riêng. Làm bài tương tác mới không xóa nội dung này.'));
   panel.append(details);
 }
 function renderCuratedGroup(group,curated,record,panel){
   if(curated.intro){
     const intro=el('div','sentence-card'),translation=el('div','translation-box',curated.introVi||'');translation.hidden=true;
-    intro.append(el('p','',curated.intro),action('🔊 Nghe đoạn văn','secondary small',()=>listenSentence(curated.intro)),action('Dịch đoạn văn','secondary small',()=>{translation.hidden=!translation.hidden;}),translation);
+    intro.append(lookupLine('p','',curated.intro),action('🔊 Nghe đoạn văn','secondary small',()=>listenSentence(curated.intro)),action('Dịch đoạn văn','secondary small',()=>{translation.hidden=!translation.hidden;}),translation);
     panel.append(intro);
   }
   panel.append(el('p','exercise-help','Có thể nhập dạng đầy đủ hoặc viết tắt chuẩn (ví dụ: is taking / ’s taking). Câu trả lời và điểm từng câu tự lưu.'));
+  if(curated.choices){
+    const choices=el('details','exercise-source lookup-source-text');choices.append(el('summary','','Tra từ trong các phương án ghép câu'));
+    Object.entries(curated.choices).forEach(([key,value])=>{const p=el('p');p.append(el('strong','',key+'. '));lookupText(p,value);choices.append(p);});
+    panel.append(choices);
+  }
   const list=el('div','exercise-list'),score=el('p','exercise-result');
   // Only old completed exercises need a first-view snapshot; no regrading or
   // overwriting of already-saved grades on page open.
@@ -273,8 +281,9 @@ async function translateText(text,result){
   }
 }
 function sentenceCard(text){
+  text=exerciseReadableText(text);
   const card=el('div','sentence-card'),result=el('div','translation-box');result.hidden=true;
-  const row=el('div','exercise-actions');row.append(action('🔊 Nghe','secondary small',()=>listenSentence(text)),action('Dịch','secondary small',()=>translateText(text,result)));card.append(el('p','',text),row,result);return card;
+  const row=el('div','exercise-actions');row.append(action('🔊 Nghe','secondary small',()=>listenSentence(text)),action('Dịch','secondary small',()=>translateText(text,result)));card.append(lookupLine('p','',text,text,true),row,result);return card;
 }
 function renderSourceGroup(group,record,panel){
   if(group.id==='8.3')panel.append(el('p','exercise-help','Viết bốn câu đúng về bản thân, dùng I haven’t. Bài có nhiều đáp án cá nhân nên tự chấm, không áp một đáp án duy nhất.' ));
@@ -286,7 +295,7 @@ function renderSourceGroup(group,record,panel){
     done.textContent=record.done?'✓ Đã hoàn thành':'Đánh dấu hoàn thành';updateExerciseOption(group.id);rememberExerciseView(group.id);saveProgress(true);
   });row.append(done);panel.append(row);
   const answer=el('details','exercise-source');answer.open=!!record.done||!!progress.exerciseReviews[group.id]?.answerOpen;
-  answer.append(el('summary','','Xem đáp án trong sách'),el('pre','key-block',group.key||'Chưa trích xuất được đáp án của bài này.'));panel.append(answer);
+  answer.append(el('summary','','Xem đáp án trong sách'),group.key?lookupLine('pre','key-block',group.key,group.key,true):el('pre','key-block','Chưa trích xuất được đáp án của bài này.'));panel.append(answer);
   answer.ontoggle=()=>{if(!!progress.exerciseReviews[group.id]?.answerOpen===answer.open)return;reviewFor(group.id).answerOpen=answer.open;rememberExerciseView(group.id);saveProgress();};
   const grading=el('div','self-grade');grading.append(el('h3','','Điểm tự chấm'));
   const gradeInputs=el('div','self-grade-inputs'),right=el('input'),total=el('input'),rightLabel=el('label','','Số câu đúng'),totalLabel=el('label','','Tổng số câu');
@@ -306,7 +315,7 @@ function renderSourceGroup(group,record,panel){
     const examples=el('details','exercise-source');examples.append(el('summary','','Nghe và dịch các câu mẫu'));
     for(const item of RI_OPEN_PRACTICE_8_3){
       const card=el('div','sentence-card'),translated=el('div','translation-box',item.vi);translated.hidden=true;
-      card.append(el('p','',item.en),action('🔊 Nghe câu','secondary small',()=>listenSentence(item.en)),action('Dịch tiếng Việt','secondary small',()=>{translated.hidden=!translated.hidden;}),translated);
+      card.append(lookupLine('p','',item.en),action('🔊 Nghe câu','secondary small',()=>listenSentence(item.en)),action('Dịch tiếng Việt','secondary small',()=>{translated.hidden=!translated.hidden;}),translated);
       examples.append(card);
     }
     panel.append(examples);

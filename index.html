@@ -140,6 +140,10 @@
       </div>
       <div class="button-row"><button id="exercisePrevUnit" class="secondary small">← Unit trước</button><button id="exerciseNextUnit" class="secondary small">Unit sau →</button><button id="exerciseVocab" class="secondary small">Từ vựng Unit này</button><button id="exerciseGrammar" class="secondary small">Ngữ pháp Unit này</button></div>
       <p class="muted" id="exerciseMeta" role="status"></p>
+      <div class="lookup-toolbar">
+        <p><strong>Tra nhanh từ vựng</strong><span class="muted">Chạm vào từ tiếng Anh trong đề, đáp án hoặc phần nghe và dịch.</span></p>
+        <form id="lookupSearchForm" class="lookup-search"><label class="sr-only" for="lookupSearch">Nhập từ cần tra</label><input id="lookupSearch" type="search" maxlength="80" placeholder="Nhập từ cần tra…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="secondary small">Tra từ</button></form>
+      </div>
     </div>
     <div id="exerciseBody" class="exercise-body" aria-live="polite"></div>
     <div class="exercise-navigation"><button class="secondary" id="exercisePrevGroup">← Bài trước</button><button class="primary" id="exerciseNextGroup">Bài tiếp theo →</button></div>
@@ -199,8 +203,18 @@
   <noscript><p class="empty">RiLearn cần JavaScript để học và kiểm tra từ vựng.</p></noscript>
 </main>
 <nav class="mobile-nav" aria-label="Điều hướng trên điện thoại"><button data-go="home"><span>⌂</span>Trang chủ</button><button data-go="study"><span>▤</span>Từ vựng</button><button data-go="grammar"><span>Aa</span>Ngữ pháp</button><button data-go="quizSetup"><span>⚡</span>Kiểm tra</button><button data-go="exercises"><span>✎</span>Bài tập</button><button data-go="progress"><span>▥</span>Tiến độ</button></nav>
-<footer>RiLearn · Học theo nhịp của bạn <span>v2.3</span></footer>
-<script defer src="data/unit1.js"></script><script defer src="data/unit2.js"></script><script defer src="data/unit3.js"></script><script defer src="data/unit4.js"></script><script defer src="data/unit5-145.js"></script><script defer src="data/vocab-extra.js"></script><script defer src="data/index.js"></script><script defer src="data/course.js"></script><script defer src="data/curated.js"></script><script defer src="data/grammar.js"></script>
-<script defer src="js/progress.js"></script><script defer src="js/audio.js"></script><script defer src="js/study.js"></script><script defer src="js/flashcard.js"></script><script defer src="js/quiz.js"></script><script defer src="js/exercises.js"></script><script defer src="js/grammar.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/sync.js"></script><script defer src="js/account.js"></script><script defer src="js/admin.js"></script><script defer src="js/app.js"></script>
+<dialog id="wordLookupDialog" class="lookup-dialog" aria-labelledby="lookupTitle" hidden>
+  <div class="lookup-dialog-inner">
+    <header class="lookup-dialog-header"><div><p class="muted">Tra nhanh từ vựng</p><h2 id="lookupTitle"></h2></div><button id="lookupClose" type="button" class="lookup-close" aria-label="Đóng từ điển">×</button></header>
+    <div class="lookup-pronunciations"><button type="button" id="lookupSpeakUK" class="secondary small">🔊 Anh–Anh (UK)</button><button type="button" id="lookupSpeakUS" class="secondary small">🔊 Anh–Mỹ (US)</button></div>
+    <div id="lookupIPA" class="lookup-ipa"></div><p id="lookupVoiceStatus" class="muted" role="status"></p>
+    <p id="lookupStatus" class="sr-only" role="status"></p>
+    <div id="lookupDetails" class="lookup-details"></div>
+    <details class="lookup-attribution"><summary>Nguồn dữ liệu từ điển</summary><p>Dữ liệu từ điển: Từ điển Anh–Việt <a href="https://github.com/thichhoc-org/thichhoc-dict" target="_blank" rel="noopener noreferrer">thichhoc.com (thichhoc-dict)</a>, giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Nguồn gốc: WordNet 3.1 (Princeton), CMUdict (CMU), Wiktionary. Đã chỉnh sửa dữ liệu (lọc theo bài tập, compact và lập chỉ mục). <a href="data/dictionary/ATTRIBUTION.txt" target="_blank" rel="noopener noreferrer">Ghi nguồn đầy đủ</a>. Nghĩa nguồn mở được dịch bằng máy, chưa được kiểm duyệt thủ công. Dữ liệu bổ sung RiLearn lưu riêng.</p></details>
+  </div>
+</dialog>
+<footer>RiLearn · Học theo nhịp của bạn <span>v2.4</span></footer>
+<script defer src="data/unit1.js"></script><script defer src="data/unit2.js"></script><script defer src="data/unit3.js"></script><script defer src="data/unit4.js"></script><script defer src="data/unit5-145.js"></script><script defer src="data/vocab-extra.js"></script><script defer src="data/index.js"></script><script defer src="data/course.js"></script><script defer src="data/curated.js"></script><script defer src="data/dictionary/core.js"></script><script defer src="data/grammar.js"></script>
+<script defer src="js/progress.js"></script><script defer src="js/audio.js"></script><script defer src="js/study.js"></script><script defer src="js/flashcard.js"></script><script defer src="js/quiz.js"></script><script defer src="js/dictionary.js"></script><script defer src="js/exercises.js"></script><script defer src="js/grammar.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/sync.js"></script><script defer src="js/account.js"></script><script defer src="js/admin.js"></script><script defer src="js/app.js"></script>
 </body>
 </html>
