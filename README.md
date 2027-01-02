@@ -1,69 +1,61 @@
-# RiLearn 1.1
+# RiLearn 1.2 — English Grammar in Use
 
-Phiên bản nâng cấp độc lập từ mã nguồn RiLearn gốc. Không cần cài đặt framework, Node.js hay database để sử dụng web.
+Bản nâng cấp độc lập từ RiLearn 1.1. Giữ nguyên giao diện màu hồng, HTML/CSS/JavaScript thuần, âm thanh, dữ liệu Unit 1–2, lưu tiến độ, Flashcard và kiểm tra từ vựng.
 
-## Tính năng
+## Phạm vi dữ liệu
 
-- 115 mục từ vựng nguyên bản, 2 Unit và 2 truyện song ngữ: dữ liệu cũ được giữ nguyên.
-- Học theo Unit, tìm kiếm, nghĩa và ví dụ song ngữ, phát âm UK/US.
-- Kiểm tra trắc nghiệm Anh–Việt / Việt–Anh / hỗn hợp, 10/20/50/100/tất cả câu, 5/10 giây hoặc không giới hạn; tự động chuyển câu ở chế độ có giờ. Khi không giới hạn thời gian, bấm Tiếp theo.
-- Flashcard hai chiều, lật thẻ, đánh giá mức độ nhớ, bỏ qua và xáo trộn.
-- Ôn tập: từ sai đến hạn ngay, mỗi lượt đúng tăng bậc với lịch 1/3/7/14/30 ngày (mốc nửa đêm địa phương). Đây là thuật toán ôn đơn giản, không phải FSRS.
-- Tiến độ mỗi ngày (mục tiêu mặc định 20 từ khác nhau), chuỗi ngày học, thống kê theo Unit và lịch sử tối đa 200 bài kiểm tra gần nhất (hiển thị 20 bài). Chỉ bài hoàn thành vào lịch sử. Từ đã trả lời trong bài bỏ dở vẫn được lưu.
-- Sao lưu/khôi phục JSON và xóa tiến độ có xác nhận.
-- PWA: manifest, icon và service worker cache các tài nguyên cục bộ.
+Nguồn: PDF người dùng cung cấp, *English Grammar in Use*, Fifth Edition, Raymond Murphy. Trang bài tập có số trang sách 3–291; đáp án ở phần Key to Exercises. Nội dung được trích từ bản PDF đã cung cấp. Các bản dịch Việt và bộ từ tiêu biểu được biên soạn cho RiLearn.
 
-## Chạy thử trước khi deploy
+| Phạm vi | Từ vựng | Bài tập |
+| --- | --- | --- |
+| Unit 1–2 | 115 mục nguyên bản | 9 nhóm tương tác |
+| Unit 3–4 | 66 mục chi tiết có nghĩa Việt, ví dụ; 2 truyện mới tự biên soạn | 8 nhóm tương tác |
+| Unit 5–145 | 846 mục từ tiêu biểu (6/Unit), nghĩa Việt; chưa có ví dụ song ngữ đầy đủ | 549 nhóm bài gốc, nhập đáp án và tự đối chiếu |
+| Tổng | 1.027 mục, đủ danh mục 145 Unit | 566 nhóm bài, 141 câu chấm tự động ở Unit 1–4 |
 
-Giải nén ZIP vào một thư mục mới, tại thư mục có `index.html`.
-Mở index.html để xem nhanh. Khuyến nghị chạy HTTP localhost để kiểm tra đầy đủ LocalStorage, PWA và offline:
+Các từ của Unit 5–145 là bộ khởi đầu dựa trên chủ đề và từ vựng trong giáo trình, không phải danh sách toàn bộ mọi từ trong sách. Một số cụm là dạng từ gốc hoặc cụm được chuẩn hóa. Bổ sung dần ví dụ, từ loại, nghĩa theo ngữ cảnh và chấm từng câu ở các đợt sau.
+
+## Dùng phần bài tập
+
+1. Trang chủ → Bài tập giáo trình → Chọn Unit và số bài.
+2. **Unit 1–4:** đọc đề, điền ô trống, chọn đáp án ghép câu hoặc nhập cụm cần sửa. Bấm Kiểm tra câu hoặc Chấm cả bài. Hệ thống chấp nhận nhiều dạng viết chuẩn và các dạng rút gọn thông dụng. Một số biến thể chính xác chưa nằm trong đáp án có thể không được nhận diện; đối chiếu đáp án sách. Nút Nghe câu hoàn chỉnh đọc câu đúng; Dịch tiếng Việt hiển thị bản dịch đã biên soạn. Bản dịch có thể gợi ý đáp án; dùng sau khi tự làm nếu muốn luyện kiểm tra.
+3. **Unit 5–145:** xem hình bài gốc (giữ các hình minh họa, chỗ trống và bảng), nhập đáp án theo số câu và chọn Xem đáp án trong sách. Đây là chế độ tự luyện, chưa chấm tự động. Đoạn văn trích xuất cạnh ảnh có thể bị thiếu chỗ trống, khác thứ tự cột hoặc chứa dấu câu thừa; luôn dùng ảnh trang gốc để kiểm tra. Một số bài cần đọc đoạn/hình chính.
+4. Các đoạn/câu trích đều có nút nghe và dịch. Với Unit 5–145, dịch dùng khả năng dịch Anh–Việt của trình duyệt nếu có; không tích hợp API dịch trả phí. Nếu tính năng không khả dụng, sẽ xuất hiện liên kết Google Dịch cho đúng đoạn đang chọn. Có thể nhập/dán câu hoàn chỉnh vào ô riêng để nghe hoặc dịch. Trình duyệt có thể cần tải mô hình dịch; Internet cần thiết cho liên kết dịch ngoài. Từng bản dịch tự động chưa được kiểm tra như Unit 1–4.
+5. Chọn giọng UK/US. Phát âm phụ thuộc giọng đọc trình duyệt/thiết bị, không phải audio chính thức của sách.
+6. Tiến độ bài tập được lưu trong LocalStorage cùng các dữ liệu 1.1. Xuất/nhập bản sao JSON để chuyển máy; nhập sẽ thay thế dữ liệu.
+
+## Triển khai
+
+Đã đóng gói ở thư mục gốc ZIP (index.html ở ngay gốc). Giải nén vào thư mục mới, chạy thử:
 
 ```bash
 python -m http.server 8000
 ```
 
-Truy cập http://localhost:8000. Không cần chạy npm install.
+Mở localhost:8000. Không cần npm install, không cần cơ sở dữ liệu, không thêm API key. Bài nguồn được nạp theo Unit, chỉ ảnh nhóm bài đang xem được tải. PWA cache v1.2; phần nguồn các Unit sau được cache khi truy cập thành công. Không tải toàn bộ 145 Unit offline ngay lập tức. Khi cập nhật mã nguồn, tăng tên CACHE trong sw.js.
 
-## Cập nhật Cloudflare
-
-1. Sao lưu repository GitHub hiện tại hoặc tạo nhánh thử nghiệm.
-2. Chép toàn bộ file đã giải nén vào thư mục gốc đã chứa index.html trong repository cũ. Giữ các thiết lập deploy Cloudflare riêng nếu repo thực tế có thêm chúng.
-3. Kiểm tra index.html, style.css, data/, js/, assets/, manifest.webmanifest, sw.js đều nằm đúng đường dẫn, không bị lồng thêm một thư mục.
-4. Commit lên nhánh thử nghiệm và dùng deployment preview hoặc Workers riêng để test. Nếu Cloudflare đã liên kết GitHub, giữ cấu hình triển khai static assets hiện tại; dự án không yêu cầu bước build JavaScript.
-5. Khi kiểm tra xong, merge vào nhánh triển khai chính thức. Chưa tự động thay đổi website hoặc tài khoản Cloudflare.
-6. Trên iPhone, mở website HTTPS trong Safari, bấm Chia sẻ → Thêm vào màn hình chính. Để dùng offline, mở web online ít nhất một lần và chờ service worker cài xong. Phát âm phụ thuộc vào giọng đọc của hệ điều hành, có thể không hoạt động offline.
-
-Lưu ý: thư mục tests/ chỉ dùng để kiểm thử logic, README.md chỉ là hướng dẫn. Có thể không upload hai phần này lên hosting. Nếu dùng Cloudflare Workers có backend tùy chỉnh hoặc giới hạn asset riêng, giữ nguyên cấu hình đang chạy; mã nguồn này chỉ cần static hosting, không thêm Worker backend.
+Cập nhật repository GitHub hiện tại (nên dùng nhánh thử), giữ nguyên cấu hình Worker static assets của anh, rồi deploy lại Cloudflare. Không cần đưa file PDF nguyên bản lên hosting. Không xóa tiến độ trên trình duyệt nếu giữ nguyên origin và key LocalStorage. Do bản này dùng văn bản, đáp án và hình minh họa trích từ một giáo trình có bản quyền, hãy chỉ dùng nội dung theo quyền sử dụng/giấy phép của anh; không triển khai phần tài liệu sách lên một website công khai nếu chưa được phép phân phối. Có thể giữ website riêng tư hoặc thay tài liệu bằng bài tự biên soạn.
 
 ## Cấu trúc
 
-- index.html: cấu trúc giao diện SPA; không còn JavaScript xử lý dài nhúng trong HTML.
-- style.css: CSS cục bộ, responsive; không phụ thuộc Tailwind CDN hoặc Google Fonts.
-- data/unit1.js, unit2.js, index.js: dữ liệu gốc.
-- js/app.js: tiện ích DOM, điều hướng và khởi tạo.
-- js/progress.js: LocalStorage, lịch ôn, thống kê, sao lưu.
-- js/flashcard.js: học Flashcard.
-- js/quiz.js: thiết lập, câu hỏi, chấm điểm, bộ đếm.
-- js/study.js: học và tìm từ vựng.
-- js/story.js: truyện, tô sáng từ, phát âm.
-- js/audio.js: nhạc nền, hiệu ứng và giọng đọc từ mã nguồn đã có.
-- assets/: icon PWA.
-- manifest.webmanifest, sw.js: hỗ trợ cài đặt và cache.
+- data/unit1.js, unit2.js: dữ liệu gốc.
+- data/unit3.js, unit4.js: bộ chi tiết mới.
+- data/unit5-145.js: từ tiêu biểu và nghĩa Việt cho các Unit còn lại.
+- data/course.js: mục lục 145 Unit và số lượng nhóm bài.
+- data/exercises/unitN.js: nội dung nguồn, text trích xuất, vị trí trang, đường dẫn hình và đáp án cho từng Unit.
+- data/curated.js: nhóm bài được biên soạn và chấm từng câu. Mỗi câu có prompt, answers (mảng ô, mỗi ô là mảng đáp án chấp nhận), completed (câu đọc) và vi (bản dịch), number tùy chọn. Có thể thêm nhóm mới bằng ID, ví dụ 5.1, 5.2... mà không sửa giao diện; nhóm có dữ liệu tự động chuyển sang chế độ tương tác.
+- assets/exercises/: 566 ảnh nhóm bài từ PDF người dùng cung cấp.
+- js/exercises.js: lựa chọn Unit, chấm điểm, nghe, dịch, lưu câu trả lời.
+- Các file còn lại giữ cấu trúc 1.1.
 
-## Thêm Unit mới
+## Kiểm tra
 
-Tạo data/unit3.js theo mẫu data/unit2.js, với id duy nhất. Thêm script defer ở index.html trước data/index.js. Thêm file mới vào FILES trong sw.js; đổi CACHE (ví dụ rilearn-shell-1.1.1) khi cập nhật code hoặc dữ liệu. Các tab, quiz, Flashcard và thống kê tự nhận Unit mới. Hạn chế đổi nghĩa/id của từ đã học nếu muốn giữ tiến độ: bản này định danh từ bằng Unit + từ tiếng Anh + nghĩa tiếng Việt.
+```bash
+node tests/logic-test.cjs
+```
 
-## Dữ liệu và giới hạn
+Đã kiểm tra cú pháp và logic: 145 Unit, 1.027 mục từ duy nhất theo Unit + từ + nghĩa, 566 nhóm bài và ảnh/đáp án, 141 câu tương tác, bộ chấm dạng rút gọn, lưu đáp án và kiểm tra Unit đầu/cuối, các chức năng cũ. Kiểm tra trực quan một số ảnh bài tập trích nguồn. Chưa có trình duyệt Chromium thực thi trong môi trường này nên chưa xác nhận giao diện trên Safari iPhone/Chrome thực tế, giọng đọc, khả năng dịch tại chỗ hoặc PWA offline. Nên thử chức năng trên bản preview trước khi deploy.
 
-- Không có backend, tài khoản hay đồng bộ giữa iPhone / PC. Tiến độ nằm trong LocalStorage của từng trình duyệt theo tên miền. Dùng Xuất bản sao và Nhập bản sao khi đổi thiết bị/tên miền.
-- Nhập sao lưu **thay thế** dữ liệu hiện tại, không hợp nhất. Xóa dữ liệu duyệt web có thể mất tiến độ.
-- Độ chính xác thống kê tính trên tối đa 200 bài kiểm tra đã hoàn thành. “Đã nhớ” là từ có ít nhất 2 lượt đánh giá đúng liên tiếp, không phải đo năng lực thực nghiệm.
-- Tính năng phát âm sử dụng Web Speech API, phụ thuộc trình duyệt/giọng cài sẵn. Nhạc nền chỉ bật theo tương tác người dùng.
-- Code gốc được giữ dưới dạng ZIP riêng, không thay thế file ban đầu.
+## Lộ trình biên soạn tiếp
 
-## Kiểm thử
-
-Chạy `node tests/logic-test.cjs` nếu có Node.js. Kiểm tra logic bằng DOM giả lập: khởi tạo, 115 từ duy nhất, tìm kiếm, truyện, Flashcard, lịch ôn, trắc nghiệm, đáp án không trùng, điểm số, hết giờ, làm lại từ sai, lịch sử và lưu/đọc tiến độ. Đồng thời đã kiểm tra cú pháp JavaScript và đường dẫn tài nguyên HTML/manifest.
-
-Môi trường thực thi thiếu Chromium đầy đủ nên chưa chạy được kiểm thử trực quan trên trình duyệt thật. Trước khi triển khai chính thức, cần thử trên Chrome máy tính và Safari iPhone: giao diện, phát âm, nhạc nền, cài PWA, chế độ offline (sau lần mở online) và tải lại trang để xác nhận tiến độ. 
+Đã có khung toàn bộ 145 Unit. Đợt tiếp theo có thể chuẩn hóa Unit 5–18, sau đó 19–37, 38–68, 69–91, 92–112, 113–136, 137–145: bổ sung từ chi tiết, ví dụ song ngữ và chấm/dịch cố định từng câu. Bản hiện tại không tự động thực hiện các đợt trong tương lai.
