@@ -1,6 +1,20 @@
-# RiLearn 1.3 — English Grammar in Use
+# RiLearn 2.0 — English Grammar in Use
 
 Bản nâng cấp độc lập từ RiLearn 1.1. Giữ nguyên giao diện màu hồng, HTML/CSS/JavaScript thuần, âm thanh, dữ liệu Unit 1–2, lưu tiến độ, Flashcard và kiểm tra từ vựng.
+
+## Tài khoản và đồng bộ (2.0)
+
+RiLearn giữ giao diện HTML/CSS/JS thuần và Cloudflare hiện tại. Khách học không cần đăng nhập và dùng key LocalStorage cũ; tài khoản đăng nhập có vùng dữ liệu riêng. Cơ sở dữ liệu chỉ lưu tiến độ, không sao chép giáo trình.
+
+**Cấu hình Supabase:**
+1. Tạo project (Free nếu phù hợp), bật Data API, áp dụng `supabase/rilearn_progress.sql` đúng một lần. Bảng có RLS với quyền đọc/ghi chỉ dành cho chủ tài khoản.
+2. Trong Authentication → URL Configuration, đặt Site URL là `https://rilearn.iamlethaoquynh.workers.dev/` và thêm đúng URL này vào danh sách Redirect URLs. Thêm địa chỉ preview/local nếu thực sự cần kiểm thử.
+3. Email/password: giữ xác nhận email và thiết lập SMTP riêng nếu cho phép người ngoài project đăng ký; SMTP mặc định của Supabase chỉ phục vụ thử nghiệm và giới hạn người nhận. Không tắt xác thực email để né giới hạn.
+4. Google OAuth (tùy chọn): cấu hình Google Cloud OAuth Client ID/Secret, callback URL do Supabase cung cấp, và bật Google provider trong Authentication. Chỉ bật `google:true` trong `js/supabase-config.js` sau khi provider đã hoạt động. Không commit OAuth Client Secret.
+5. Tại `js/supabase-config.js`, điền URL và **publishable key** của project (có thể công khai khi RLS đã kiểm tra). Không dùng secret key/service role. SDK browser được tải bất đồng bộ từ CDN với phiên bản cố định 2.121.0, nên tiếp tục chế độ khách ngay cả khi CDN không truy cập được. Cloudflare không cần build npm.
+6. Chạy `node tests/logic-test.cjs` và `node tests/account-test.cjs`. Kiểm tra đăng ký, xác nhận email, đăng nhập/đăng xuất và hai tài khoản khác nhau trên website live.
+
+**Đồng bộ:** bản ghi JSON riêng từng tài khoản được bảo vệ bằng revision compare-and-swap. Thay đổi được lưu cục bộ, ghi sau một khoảng ngắn, thử lại khi online/focus. Dữ liệu khách chỉ được gộp khi người dùng bấm gộp; vẫn giữ nguồn khách cũ. Xung đột luyện từ/grammar được gộp theo khóa; câu trả lời bị chỉnh cùng lúc ưu tiên bản cục bộ và lưu bản sao xung đột để xuất. Khi chưa đồng bộ, không xóa dữ liệu cục bộ. Không khuyến nghị dùng tài khoản trên thiết bị công cộng. Khách/offline vẫn học được, tải lại khi mất mạng có thể cần SDK trong cache trình duyệt để khôi phục phiên tài khoản.
 
 ## Mới trong 1.3
 

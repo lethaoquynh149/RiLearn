@@ -1,0 +1,77 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const root=require('path').resolve(__dirname,'..')+'/';
+const html=fs.readFileSync(root+'index.html','utf8');
+class Node {
+ constructor(tag='div'){this.tag=tag;this.children=[];this.style={};this.dataset={};this.attrs={};this.className='';this.hidden=false;this.disabled=false;this.value='';this._text='';this.classList={add:(...n)=>this.className+=' '+n.join(' '),remove:()=>{},toggle:()=>{}}}
+ set textContent(t){this._text=String(t);this.children=[]} get textContent(){return this._text+this.children.map(x=>x.textContent||'').join('')} get options(){return this.children.filter(c=>c.tag==='option')}
+ append(...nodes){this.children.push(...nodes)} replaceChildren(...nodes){this.children=nodes;this._text=''}
+ setAttribute(k,v){this.attrs[k]=v} removeAttribute(k){delete this.attrs[k]}
+ addEventListener(k,v){this['on'+k]=v} matches(){return false}
+ querySelectorAll(selector){return this.children.filter(c=>c.tag==='button')}
+}
+const ids={};for(const match of html.matchAll(/<([a-z]+)[^>]*?\bid="([^"]+)"[^>]*>/gi)){ids[match[2]]=new Node(match[1]);}
+for(const [id,values] of Object.entries({quizDirections:['en-vi','vi-en','mixed'],quizCounts:['10','20','50','100','all'],quizTimes:['5','10','0']}))for(const value of values){const b=new Node('button');b.dataset.value=value;ids[id].append(b);}
+ids.flashDirection.value='en-vi';ids.storyMode.value='bi';ids.storyAccent.value='en-GB';
+const storage=new Map(),document={querySelector:s=>ids[s.slice(1)],querySelectorAll:s=>s==='.screen'?Object.entries(ids).filter(([k])=>k.endsWith('Screen')).map(([,v])=>v):[],head:new Node('head'),createElement:t=>new Node(t),createTextNode:t=>({textContent:t}),addEventListener:()=>{}};
+let perf=0;const context={console,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},Option:function(t,v){const n=new Node('option');n.textContent=t;n.value=v;return n;},Date,performance:{now:()=>perf},navigator:{},location:{protocol:'http:'},setInterval:()=>1,clearInterval:()=>{},setTimeout:()=>2,clearTimeout:()=>{},confirm:()=>true};
+context.window=context;context.scrollTo=()=>{};vm.createContext(context);
+function run(s){return vm.runInContext(s,context);}
+const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]);
+for(const f of scripts)run(fs.readFileSync(root+f,'utf8'));
+
+(async()=>{
+ const userA={id:'a',email:'a@example.test'},userB={id:'b',email:'b@example.test'};
+ context.userA=userA;context.userB=userB;
+ // Fake Data API with CAS and simulated RLS. Real SQL policy tests are separate.
+ const rows=new Map();
+ let activeId='a',fail=false,forceConflict=false,blocker=null;
+ context.mockClient={from(table){assert.equal(table,'rilearn_progress');let operation='select',payload={},filters={};
+   const q={select(){return q;},insert(v){operation='insert';payload=v;return q;},update(v){operation='update';payload=v;return q;},eq(k,v){filters[k]=v;return q;},
+   async maybeSingle(){return finish();},async single(){return finish();}};
+   async function finish(){
+    if(blocker){const wait=blocker;blocker=null;await wait;}
+    if(fail)return {data:null,error:{message:'offline'}};
+    const id=operation==='insert'?payload.user_id:filters.user_id;
+    if(id!==activeId)return {data:null,error:{code:'42501'}};
+    const row=rows.get(id);
+    if(operation==='select')return {data:row?JSON.parse(JSON.stringify(row)):null,error:null};
+    if(operation==='insert'){if(row)return {error:{code:'23505'}};rows.set(id,JSON.parse(JSON.stringify(payload)));return {data:{revision:1},error:null};}
+    if(forceConflict){forceConflict=false;rows.set(id,{...row,revision:row.revision+1,state:{...row.state,grammar:{...row.state.grammar,'8':{attempts:1,done:true}}}});return {data:null,error:null};}
+    if(!row||row.revision!==filters.revision)return {data:null,error:null};
+    rows.set(id,{user_id:id,...JSON.parse(JSON.stringify(payload))});return {data:{revision:payload.revision},error:null};
+   }
+   return q;
+ }};
+ run('riClient=mockClient;riReady=true;navigate("account");recordAttempt(VOCAB_DATA[0],true)');
+ assert.equal(run('readGuestProgress().words[wordKey(VOCAB_DATA[0])].attempts'),1);
+ run('setAccountUser(userA)');await new Promise(r=>setImmediate(r));
+ assert.equal(run('hasStudyData(progress)'),false,'guest is not silently imported');
+ assert.equal(run('guestNotImported()'),true);
+ run('importGuestToAccount()');assert.equal(run('progress.words[wordKey(VOCAB_DATA[0])].attempts'),1);
+ assert.equal(await run('syncAccount()'),true);
+ assert.equal(rows.get('a').state.words[run('wordKey(VOCAB_DATA[0])')].attempts,1);
+ assert.equal(run('guestNotImported()'),false);
+ // A second device changed grammar; local changes must not overwrite it.
+ const row=rows.get('a');row.state.grammar['7']={attempts:1,done:true};row.revision++;
+ run('progress.grammar["1"]={attempts:1,done:true};saveProgress()');forceConflict=true;
+ assert.equal(await run('syncAccount()'),true);
+ assert.equal(rows.get('a').state.grammar['1'].done,true);assert.equal(rows.get('a').state.grammar['7'].done,true);assert.equal(rows.get('a').state.grammar['8'].done,true);
+ // No network: preserve changes locally, retry without duplicate attempt.
+ fail=true;run('recordAttempt(VOCAB_DATA[1],false)');assert.equal(await run('syncAccount()'),false);
+ assert.equal(run('readAccountCache("a").progress.words[wordKey(VOCAB_DATA[1])].wrong'),1);
+ fail=false;assert.equal(await run('syncAccount()'),true);
+ // Record exercise input object survives merge (input handlers keep reference).
+ run('const activeRec={draft:"test",answers:[],checked:false,done:false};progress.exercises["1.1"]=activeRec;saveProgress()');await run('syncAccount()');
+ assert.equal(run('progress.exercises["1.1"]===activeRec'),true);
+ // Changes made while sync request runs must remain.
+ let release;blocker=new Promise(r=>release=r);const inflight=run('syncAccount()');
+ run('progress.grammar["9"]={attempts:1,done:true};saveProgress()');release();await inflight;await run('syncAccount()');assert.equal(rows.get('a').state.grammar['9'].done,true);
+ // Separate accounts and guest restoration.
+ activeId='b';run('setAccountUser(userB)');await new Promise(r=>setImmediate(r));assert.equal(run('hasStudyData(progress)'),false);
+ run('progress.grammar["2"]={attempts:1,done:true};saveProgress()');await run('syncAccount()');assert.equal(rows.get('b').state.grammar['2'].done,true);assert.equal(rows.get('a').state.grammar['2'],undefined);
+ run('setAccountUser(null)');assert.equal(run('progress.words[wordKey(VOCAB_DATA[0])].attempts'),1);assert.equal(run('progress.grammar["2"]'),undefined);
+ activeId='a';run('setAccountUser(userA)');await new Promise(r=>setImmediate(r));assert.equal(run('progress.grammar["1"].done'),true);
+ run('accountReplaceProgress(freshProgress())');await run('syncAccount()');assert.deepEqual(rows.get('a').state.grammar,{});assert.equal(rows.get('b').state.grammar['2'].done,true);
+ assert.equal(run('readGuestProgress().words[wordKey(VOCAB_DATA[0])].attempts'),1);
+ console.log('PASS: guest import, account separation, revision conflict/retry, offline persistence, concurrent edits, reset, exercise object reference.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -18,7 +18,7 @@
     <nav class="desktop-nav" aria-label="Điều hướng">
       <button data-go="home">Trang chủ</button><button data-go="study">Từ vựng</button><button data-go="grammar">Ngữ pháp</button><button data-go="quizSetup">Kiểm tra</button><button data-go="exercises">Bài tập</button><button data-go="progress">Tiến độ</button>
     </nav>
-    <div class="audio-controls">
+    <div class="audio-controls"><button class="account-nav" id="accountNav" data-go="account">Đăng nhập</button>
       <button class="icon-button" id="bgmToggleBtn" onclick="toggleBGM()" aria-pressed="false" title="Bật/tắt nhạc nền"><span id="bgmIcon">🎵</span><span class="audio-label" id="bgmLabel">Nhạc: Tắt</span></button>
       <button class="icon-button" id="sfxToggleBtn" onclick="toggleSFX()" aria-pressed="true" title="Bật/tắt âm thanh"><span id="sfxIcon">🔊</span><span class="audio-label" id="sfxLabel">Âm: Bật</span></button>
     </div>
@@ -41,6 +41,7 @@
         <button class="text-link" data-go="progress">Xem tiến độ →</button>
       </div>
     </div>
+    <div class="panel account-home"><div><h2>Lưu tiến độ học của bạn</h2><p class="muted" id="homeAccountStatus" role="status">Chế độ khách · lưu trên thiết bị này.</p></div><button class="secondary" id="homeAccountButton" data-go="account">Đăng nhập / Đăng ký</button></div>
     <div class="section-heading"><div><h2>Khám phá bài học</h2><p id="libraryMeta"></p></div></div>
     <div class="module-grid">
       <button class="module exercise-module" data-go="exercises"><span class="module-icon rose">✎</span><h3>Bài tập giáo trình</h3><p>145 Unit · 566 nhóm bài tập. Làm bài, nghe, dịch và đối chiếu đáp án.</p><span class="module-link">Mở bài tập →</span></button>
@@ -149,8 +150,32 @@
     <div id="exerciseBody" class="exercise-body" aria-live="polite"></div>
     <div class="exercise-navigation"><button class="secondary" id="exercisePrevGroup">← Bài trước</button><button class="primary" id="exerciseNextGroup">Bài tiếp theo →</button></div>
   </section>
+  <section id="accountScreen" class="screen narrow" hidden>
+    <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Tài khoản RiLearn</h1><p id="accountNotice" role="status" aria-live="polite"></p></div>
+    <div id="accountGuest" class="panel account-auth">
+      <div class="auth-brand"><span class="brand-mark">R<span>.</span></span><div><h2 id="authHeading">Đăng nhập</h2><p class="muted">Đồng bộ tiến độ học giữa các thiết bị.</p></div></div>
+      <button id="googleLogin" class="secondary full" hidden>Tiếp tục với Google</button>
+      <form id="authForm" class="auth-form">
+        <label id="authEmailLabel">Email<input id="authEmail" type="email" required autocomplete="email" placeholder="Email của bạn"></label>
+        <label id="authPasswordLabel">Mật khẩu<input id="authPassword" type="password" required autocomplete="current-password" minlength="8" placeholder="Ít nhất 8 ký tự"></label>
+        <button class="primary full" id="authSubmit" type="submit" disabled>Đăng nhập</button>
+      </form>
+      <div class="auth-links"><button class="text-link" id="authModeSwitch">Chưa có tài khoản? Đăng ký</button><button class="text-link" id="authForgot">Quên mật khẩu?</button></div>
+      <button class="secondary full" data-go="home">Tiếp tục học với tư cách khách</button>
+      <p class="muted auth-note">RiLearn lưu email và tiến độ của bạn để đồng bộ. Không chia sẻ tiến độ với người dùng khác.</p>
+    </div>
+    <div id="accountSigned" hidden>
+      <div class="panel account-profile">
+        <div class="auth-brand"><span class="brand-mark account-avatar">R</span><div><h2 id="accountName"></h2><p class="muted" id="accountEmail"></p></div></div>
+        <div class="account-sync"><p id="accountSyncStatus" role="status">Đang kết nối…</p><button class="secondary small" id="accountSyncNow">Đồng bộ ngay</button></div>
+        <div class="stats-grid account-stats"><div class="stat"><span>Từ đã học</span><strong id="accountWords">0</strong></div><div class="stat good"><span>Ngữ pháp</span><strong id="accountGrammarCount">0/145</strong></div><div class="stat warm"><span>Nhóm bài tập</span><strong id="accountExercisesCount">0</strong></div></div>
+        <div class="button-row"><button class="primary" data-go="progress">Xem tiến độ học tập →</button><button class="secondary" id="guestImport" hidden>Gộp tiến độ khách trên thiết bị</button><button class="secondary" id="accountConflictDownload" hidden>Xuất bản sao xung đột</button><button class="secondary" id="accountSignOut">Đăng xuất</button></div>
+      </div>
+      <p class="muted account-hint">Khi mất mạng, tiến độ được lưu trên thiết bị và sẽ đồng bộ lại khi có kết nối. Đăng xuất không xóa tiến độ tài khoản.</p>
+    </div>
+  </section>
   <section id="progressScreen" class="screen" hidden>
-    <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Tiến độ học tập</h1><p>Dữ liệu lưu trên trình duyệt và thiết bị đang sử dụng.</p></div>
+    <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Tiến độ học tập</h1><p>Tiến độ theo tài khoản nếu đăng nhập, hoặc trên thiết bị khi học khách.</p></div>
     <div class="stats-grid dashboard-stats">
       <div class="stat"><span>Từ đã luyện</span><strong id="statPracticed"></strong></div><div class="stat good"><span>Từ đã nhớ (≥ 2 lượt đúng)</span><strong id="statMastered"></strong></div><div class="stat"><span>Độ chính xác trắc nghiệm</span><strong id="statAccuracy"></strong></div><div class="stat warm"><span>Chuỗi ngày học</span><strong id="statStreak"></strong></div>
     </div>
@@ -166,8 +191,8 @@
   <noscript><p class="empty">RiLearn cần JavaScript để học và kiểm tra từ vựng.</p></noscript>
 </main>
 <nav class="mobile-nav" aria-label="Điều hướng trên điện thoại"><button data-go="home"><span>⌂</span>Trang chủ</button><button data-go="study"><span>▤</span>Từ vựng</button><button data-go="grammar"><span>Aa</span>Ngữ pháp</button><button data-go="quizSetup"><span>⚡</span>Kiểm tra</button><button data-go="exercises"><span>✎</span>Bài tập</button><button data-go="progress"><span>▥</span>Tiến độ</button></nav>
-<footer>RiLearn · Học theo nhịp của bạn <span>v1.3</span></footer>
+<footer>RiLearn · Học theo nhịp của bạn <span>v2.0</span></footer>
 <script defer src="data/unit1.js"></script><script defer src="data/unit2.js"></script><script defer src="data/unit3.js"></script><script defer src="data/unit4.js"></script><script defer src="data/unit5-145.js"></script><script defer src="data/vocab-extra.js"></script><script defer src="data/index.js"></script><script defer src="data/course.js"></script><script defer src="data/curated.js"></script><script defer src="data/grammar.js"></script>
-<script defer src="js/progress.js"></script><script defer src="js/audio.js"></script><script defer src="js/study.js"></script><script defer src="js/story.js"></script><script defer src="js/flashcard.js"></script><script defer src="js/quiz.js"></script><script defer src="js/exercises.js"></script><script defer src="js/grammar.js"></script><script defer src="js/app.js"></script>
+<script defer src="js/progress.js"></script><script defer src="js/audio.js"></script><script defer src="js/study.js"></script><script defer src="js/story.js"></script><script defer src="js/flashcard.js"></script><script defer src="js/quiz.js"></script><script defer src="js/exercises.js"></script><script defer src="js/grammar.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/sync.js"></script><script defer src="js/account.js"></script><script defer src="js/app.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Learning records are local to the current browser. No backend or telemetry.
+// Guest and account learning records are stored separately; accounts sync via Supabase.
 const STORAGE_KEY = 'rilearn.progress.v1';
 const intervals = [1,3,7,14,30];
 const dayKey = (date = new Date()) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
@@ -28,6 +28,7 @@ function validateProgress(raw) {
   return out;
 }
 function saveProgress() {
+  if(typeof riAccount!=='undefined'&&riAccount){queueAccountSync();return;}
   try { localStorage.setItem(STORAGE_KEY,JSON.stringify(progress)); storageIssue=''; }
   catch(e) {storageIssue='Không lưu được trên trình duyệt. Hãy xuất bản sao để giữ tiến độ.';}
 }
@@ -85,6 +86,6 @@ function initProgress(){
   $('#weakQuiz').onclick=()=>startQuiz(weakWords(),{mode:'mixed',seconds:5,source:'Từ yếu'});
   $('#exportProgress').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(progress,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='rilearn-progress-'+dayKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
   $('#importProgress').onclick=()=>$('#importFile').click();
-  $('#importFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{if(file.size>5e6)throw Error('Bản sao quá lớn.');const next=validateProgress(JSON.parse(await file.text()));if(!confirm('Thay thế tiến độ hiện tại bằng bản sao này?'))return;progress=next;saveProgress();renderProgress();$('#storageNotice').textContent=storageIssue||'Đã nhập bản sao.';}catch(err){$('#storageNotice').textContent='Không nhập được bản sao: '+err.message;}};
-  $('#resetProgress').onclick=()=>{if(confirm('Xóa toàn bộ tiến độ và lịch sử trên thiết bị này?')){progress=freshProgress();saveProgress();renderProgress();}};
+  $('#importFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{if(file.size>5e6)throw Error('Bản sao quá lớn.');const next=validateProgress(JSON.parse(await file.text()));if(!confirm('Thay thế tiến độ hiện tại bằng bản sao này?'))return;accountReplaceProgress(next);renderProgress();$('#storageNotice').textContent=storageIssue||'Đã nhập bản sao.';}catch(err){$('#storageNotice').textContent='Không nhập được bản sao: '+err.message;}};
+  $('#resetProgress').onclick=()=>{if(confirm(riAccount?'Xóa toàn bộ tiến độ tài khoản và đồng bộ thay đổi này lên các thiết bị khác?':'Xóa toàn bộ tiến độ và lịch sử khách trên thiết bị này?')){accountReplaceProgress(freshProgress());renderProgress();}};
 }
