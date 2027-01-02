@@ -4,15 +4,27 @@ let exerciseUnit=1,exerciseGroupIndex=0,currentSource=null,sourceRequest=0;
 let translatorPromise;
 const sourcePromises=new Map();
 function sourceRecord(id){return progress.exercises[id]||(progress.exercises[id]={draft:'',answers:[],checked:false,done:false});}
+function exercisePackPath(n){
+  const start=Math.floor((n-1)/5)*5+1,end=Math.min(145,start+4);
+  return 'data/exercise-packs/pack-'+String(start).padStart(3,'0')+'-'+String(end).padStart(3,'0')+'.js';
+}
 function loadSource(n){
+  if(!Number.isInteger(n)||n<1||n>145)return Promise.reject(Error('Unit không hợp lệ.'));
   if(window.RI_SOURCE?.[n])return Promise.resolve(window.RI_SOURCE[n]);
-  if(sourcePromises.has(n))return sourcePromises.get(n);
-  const task=new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src='data/exercises/unit'+n+'.js';
-    script.onload=()=>window.RI_SOURCE?.[n]?resolve(window.RI_SOURCE[n]):reject(Error('Không có dữ liệu.'));
-    script.onerror=()=>{script.remove();reject(Error('Không tải được Unit. Hãy kiểm tra mạng và thử lại.'));};
-    document.head.append(script);
-  }).catch(e=>{sourcePromises.delete(n);throw e;});sourcePromises.set(n,task);return task;
+  const path=exercisePackPath(n);
+  if(!sourcePromises.has(path)){
+    const task=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');script.src=path;
+      script.onload=()=>resolve();
+      script.onerror=()=>{script.remove();reject(Error('Không tải được Unit. Hãy kiểm tra mạng và thử lại.'));};
+      document.head.append(script);
+    }).catch(e=>{sourcePromises.delete(path);throw e;});
+    sourcePromises.set(path,task);
+  }
+  return sourcePromises.get(path).then(()=>{
+    if(window.RI_SOURCE?.[n])return window.RI_SOURCE[n];
+    sourcePromises.delete(path);throw Error('Không có dữ liệu.');
+  });
 }
 function initExercises(){
   const select=$('#exerciseUnit');RI_COURSE.forEach(c=>select.append(new Option('Unit '+c.id+' — '+c.title,c.id)));

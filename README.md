@@ -1,4 +1,4 @@
-# RiLearn 1.2 — English Grammar in Use
+# RiLearn 1.2.1 Compact — English Grammar in Use
 
 Bản nâng cấp độc lập từ RiLearn 1.1. Giữ nguyên giao diện màu hồng, HTML/CSS/JavaScript thuần, âm thanh, dữ liệu Unit 1–2, lưu tiến độ, Flashcard và kiểm tra từ vựng.
 
@@ -32,7 +32,9 @@ Các từ của Unit 5–145 là bộ khởi đầu dựa trên chủ đề và 
 python -m http.server 8000
 ```
 
-Mở localhost:8000. Không cần npm install, không cần cơ sở dữ liệu, không thêm API key. Bài nguồn được nạp theo Unit, chỉ ảnh nhóm bài đang xem được tải. PWA cache v1.2; phần nguồn các Unit sau được cache khi truy cập thành công. Không tải toàn bộ 145 Unit offline ngay lập tức. Khi cập nhật mã nguồn, tăng tên CACHE trong sw.js.
+Mở localhost:8000. Không cần npm install, không cần cơ sở dữ liệu, không thêm API key. Bài nguồn được nạp theo Unit, mỗi lần chỉ tải gói 5 Unit tương ứng, gồm ảnh và dữ liệu. PWA cache v1.2.1 Compact; phần nguồn các Unit sau được cache khi truy cập thành công. Không tải toàn bộ 145 Unit offline ngay lập tức. Khi cập nhật mã nguồn, tăng tên CACHE trong sw.js.
+
+**Upload compact:** giải nén, chọn toàn bộ file và thư mục con tại gốc (không upload nguyên file ZIP), giữ cấu trúc thư mục. Có thể upload một lần vì tổng số dưới 100 file. Nếu repo đã có data/exercises và assets/exercises từ bản cũ, bản compact không sử dụng chúng nữa; có thể dọn sau khi triển khai ổn định. Không xóa config riêng của Cloudflare.
 
 Cập nhật repository GitHub hiện tại (nên dùng nhánh thử), giữ nguyên cấu hình Worker static assets của anh, rồi deploy lại Cloudflare. Không cần đưa file PDF nguyên bản lên hosting. Không xóa tiến độ trên trình duyệt nếu giữ nguyên origin và key LocalStorage. Do bản này dùng văn bản, đáp án và hình minh họa trích từ một giáo trình có bản quyền, hãy chỉ dùng nội dung theo quyền sử dụng/giấy phép của anh; không triển khai phần tài liệu sách lên một website công khai nếu chưa được phép phân phối. Có thể giữ website riêng tư hoặc thay tài liệu bằng bài tự biên soạn.
 
@@ -42,9 +44,9 @@ Cập nhật repository GitHub hiện tại (nên dùng nhánh thử), giữ ngu
 - data/unit3.js, unit4.js: bộ chi tiết mới.
 - data/unit5-145.js: từ tiêu biểu và nghĩa Việt cho các Unit còn lại.
 - data/course.js: mục lục 145 Unit và số lượng nhóm bài.
-- data/exercises/unitN.js: nội dung nguồn, text trích xuất, vị trí trang, đường dẫn hình và đáp án cho từng Unit.
+- data/exercise-packs/pack-XXX-YYY.js: nhóm 5 Unit chứa nội dung, đáp án và ảnh WebP nhúng base64. Chỉ tải gói khi truy cập Unit tương ứng.
 - data/curated.js: nhóm bài được biên soạn và chấm từng câu. Mỗi câu có prompt, answers (mảng ô, mỗi ô là mảng đáp án chấp nhận), completed (câu đọc) và vi (bản dịch), number tùy chọn. Có thể thêm nhóm mới bằng ID, ví dụ 5.1, 5.2... mà không sửa giao diện; nhóm có dữ liệu tự động chuyển sang chế độ tương tác.
-- assets/exercises/: 566 ảnh nhóm bài từ PDF người dùng cung cấp.
+- 566 ảnh gốc được nhúng nguyên byte vào các gói JS; không cần thư mục assets/exercises/ hay data/exercises/ cũ.
 - js/exercises.js: lựa chọn Unit, chấm điểm, nghe, dịch, lưu câu trả lời.
 - Các file còn lại giữ cấu trúc 1.1.
 

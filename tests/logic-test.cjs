@@ -36,7 +36,10 @@ run('startQuiz(VOCAB_DATA.slice(0,1),{mode:"en-vi",seconds:5,source:"Quiz"})');p
 run('navigate("progress")');assert.equal(ids.quizHistory.children.length,3);assert.equal(run('validateProgress(JSON.parse(localStorage.getItem(STORAGE_KEY))).quizzes.length'),3);
 assert.throws(()=>run('validateProgress({})'));assert.equal(run('validateProgress({version:1,words:{"unknown":{}},days:{},quizzes:[]}).words.unknown'),undefined);
 // Exercise content and persistence tests.
-for(let n=1;n<=145;n++)run(fs.readFileSync(root+'data/exercises/unit'+n+'.js','utf8'));
+for(const file of fs.readdirSync(root+'data/exercise-packs'))run(fs.readFileSync(root+'data/exercise-packs/'+file,'utf8'));
+assert.equal(run('exercisePackPath(1)'), 'data/exercise-packs/pack-001-005.js');
+assert.equal(run('exercisePackPath(145)'), 'data/exercise-packs/pack-141-145.js');
+assert.equal(run('Object.values(RI_SOURCE).flatMap(u=>u.groups).filter(g=>g.image.startsWith("data:image/webp;base64,")).length'),566);
 assert.equal(run('Object.values(RI_SOURCE).reduce((n,u)=>n+u.groups.length,0)'),566);
 assert.equal(run('Object.values(RI_CURATED).reduce((n,g)=>n+g.items.length,0)'),141);
 assert.equal(run('matchesAnswer("I’m not listening",["I am not listening"])'),true);
