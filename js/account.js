@@ -4,6 +4,7 @@ const riGoogleEnabled=RI_SUPABASE.google===true;
 const riOAuthReturn=/[?&](?:code|error|error_code|error_description)=/.test(location.search||'')||/[#&](?:error|error_code|error_description)=/.test(location.hash||'');
 let riClient=null,riAccount=null,riBase=freshProgress(),riRevision=0,riReplace=false;
 let riSyncTimer=null,riPollTimer=null,riPolling=false,riBusy=false,riAgain=false,riEpoch=0,riMode='signin',riReady=false,riRecovery=false;
+let riRetryMs=1500,riPendingSince=0;
 let riSyncMessage='Chế độ khách · lưu trên thiết bị này.',riConflictMessage='',riAuthBusy=false;
 const RI_ACCOUNT_PREFIX='rilearn.account.v2.';
 const RI_SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0';
@@ -23,10 +24,13 @@ function setSyncMessage(msg){
   const status=$('#accountSyncStatus');if(status)status.textContent=msg+(riConflictMessage?' '+riConflictMessage:'');
   const home=$('#homeAccountStatus');if(home)home.textContent=msg;
 }
-function queueAccountSync(){
+function queueAccountSync(immediate=false){
   if(!riAccount)return;
   persistAccount();setSyncMessage(storageIssue?'Đang chờ đồng bộ · bộ nhớ thiết bị không lưu được.':'Tiến độ đã lưu trên thiết bị · chờ đồng bộ.');
-  clearTimeout(riSyncTimer);riSyncTimer=setTimeout(()=>syncAccount(),1800);
+  if(!riPendingSince)riPendingSince=Date.now();
+  clearTimeout(riSyncTimer);
+  if(immediate||Date.now()-riPendingSince>=5000){riPendingSince=0;void syncAccount();}
+  else riSyncTimer=setTimeout(()=>{riPendingSince=0;void syncAccount();},700);
 }
 function saveConflictBackup(conflicts){
   if(!conflicts.length||!riAccount)return;
@@ -38,7 +42,7 @@ function saveConflictBackup(conflicts){
 }
 // Preserve exercise record object references while an exercise screen is open.
 function applyAccountState(next){
-  for(const field of ['words','days','exercises','grammar']){
+  for(const field of ['words','days','exercises','grammar','exerciseReviews']){
     const prior=progress[field];
     for(const key of Object.keys(prior))if(!Object.prototype.hasOwnProperty.call(next[field],key))delete prior[key];
     for(const [key,value] of Object.entries(next[field])){
@@ -52,7 +56,8 @@ function refreshAccountView(){
   if(activeScreen==='home')updateHome();
   if(activeScreen==='progress')renderProgress();
   if(activeScreen==='account')renderAccount();
-  // Never replace in-progress exercise or quiz DOM; inputs stay intact.
+  if(activeScreen==='exercises'&&typeof refreshExerciseAfterSync==='function')refreshExerciseAfterSync();
+  // Quiz inputs stay intact; do not replace the active quiz DOM.
 }
 // A small revision-only request every 30 seconds while visible. Other
 // devices automatically pull a changed snapshot; no repeated large downloads.
@@ -71,7 +76,7 @@ async function pollAccountRevision(){
 }
 function setAccountUser(user){
   if(riAccount?.id===user?.id){riAccount=user;if(activeScreen==='account')renderAccount();return;}
-  clearTimeout(riSyncTimer);clearInterval(riPollTimer);riEpoch++;riAgain=false;riConflictMessage='';
+  clearTimeout(riSyncTimer);clearInterval(riPollTimer);riEpoch++;riAgain=false;riRetryMs=1500;riPendingSince=0;riConflictMessage='';
   if(riAccount)persistAccount();
   riAccount=user||null;clearAdmin();
   if(!user){progress=readGuestProgress();riBase=freshProgress();riRevision=0;riReplace=false;setSyncMessage('Chế độ khách · lưu trên thiết bị này.');}
@@ -90,25 +95,26 @@ async function syncAccount(){
   if(!riClient||!riAccount)return false;
   if(riBusy){riAgain=true;return false;}
   const owner=riAccount.id,epoch=riEpoch;
-  riBusy=true;riAgain=false;clearTimeout(riSyncTimer);
+  riBusy=true;riAgain=false;riPendingSince=0;clearTimeout(riSyncTimer);
   const current=()=>riEpoch===epoch&&riAccount?.id===owner;
   try{
     setSyncMessage('Đang đồng bộ…');
     for(let retry=0;retry<4;retry++){
-      const fetched=await riClient.from('rilearn_progress').select('state,revision').eq('user_id',owner).maybeSingle();
+      const fetched=await riClient.from('rilearn_progress').select('state,revision,exercise_reviews').eq('user_id',owner).maybeSingle();
       if(!current())return false;
       if(fetched.error)throw fetched.error;
-      const cloud=fetched.data?validateProgress(fetched.data.state):freshProgress();
+      const cloud=fetched.data?validateProgress({...fetched.data.state,exerciseReviews:fetched.data.exercise_reviews||{}}):freshProgress();
       const rev=fetched.data?Number(fetched.data.revision):0;
       if(!Number.isSafeInteger(rev)||rev<0)throw Error('Phiên bản đồng bộ không hợp lệ.');
       const before=copyState(progress),base=copyState(riBase),wasReplace=riReplace;
       const merged=wasReplace?{state:before,conflicts:[]}:mergeStudyProgress(base,before,cloud);
       const candidate=merged.state;
+      const {exerciseReviews,...wireState}=candidate;
       let nextRev=rev;
       if(!equalState(candidate,cloud)){
         const result=rev===0
-          ?await riClient.from('rilearn_progress').insert({user_id:owner,state:candidate,revision:1}).select('revision').single()
-          :await riClient.from('rilearn_progress').update({state:candidate,revision:rev+1,updated_at:new Date().toISOString()}).eq('user_id',owner).eq('revision',rev).select('revision').maybeSingle();
+          ?await riClient.from('rilearn_progress').insert({user_id:owner,state:wireState,exercise_reviews:exerciseReviews,revision:1}).select('revision').single()
+          :await riClient.from('rilearn_progress').update({state:wireState,exercise_reviews:exerciseReviews,revision:rev+1,updated_at:new Date().toISOString()}).eq('user_id',owner).eq('revision',rev).select('revision').maybeSingle();
         if(!current())return false;
         if(result.error){if(result.error.code==='23505')continue;throw result.error;}
         if(!result.data)continue; // another device wrote first; refetch and merge
@@ -121,14 +127,19 @@ async function syncAccount(){
       if(wasReplace&&riReplace)riReplace=false;
       applyAccountState(after.state);riBase=copyState(candidate);riRevision=nextRev;
       saveConflictBackup([...merged.conflicts,...after.conflicts]);persistAccount();
-      setSyncMessage('Đã đồng bộ · '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}));
+      riRetryMs=1500;setSyncMessage('Đã đồng bộ · '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}));
       refreshAccountView();
       if(!equalState(progress,riBase)||riReplace){riAgain=true;}
       return true;
     }
     throw Error('Có thiết bị khác đang cập nhật; thử lại sau.');
   }catch(err){
-    if(current()){persistAccount();setSyncMessage('Chưa đồng bộ được · tiến độ còn trên thiết bị. Bấm Đồng bộ ngay để thử lại.');}
+    if(current()){
+      persistAccount();setSyncMessage('Chưa đồng bộ · đã lưu trên thiết bị. Sẽ tự thử lại khi có mạng.');
+      if(typeof navigator.onLine!=='boolean'||navigator.onLine){
+        clearTimeout(riSyncTimer);riSyncTimer=setTimeout(()=>syncAccount(),riRetryMs);riRetryMs=Math.min(30000,riRetryMs*2);
+      }
+    }
     return false;
   }finally{
     riBusy=false;
@@ -246,13 +257,13 @@ function initAccount(){
     finally{riAuthBusy=false;renderAccount();}
   };
   $('#accountSignOut').onclick=signOutAccount;
-  $('#accountSyncNow').onclick=()=>syncAccount();
   $('#guestImport').onclick=importGuestToAccount;
   $('#accountConflictDownload').onclick=()=>{
     try{const key=accountCacheKey(riAccount.id)+'.conflicts',url=URL.createObjectURL(new Blob([localStorage.getItem(key)||'[]'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='rilearn-conflicts.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}catch{accountNotice('Không đọc được bản sao xung đột.');}
   };
   if(typeof window.addEventListener==='function'){
-    window.addEventListener('online',()=>syncAccount());window.addEventListener('focus',()=>{if(riAccount)pollAccountRevision();});
+    window.addEventListener('online',()=>{riRetryMs=1500;syncAccount();});window.addEventListener('focus',()=>{if(riAccount)pollAccountRevision();});
+    window.addEventListener('pagehide',()=>{if(riAccount){persistAccount();void syncAccount();}});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&riAccount){persistAccount();syncAccount();}else if(riAccount)pollAccountRevision();});
   }
   renderAccount();

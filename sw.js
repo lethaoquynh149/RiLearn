@@ -1,6 +1,6 @@
 // App shell for offline learning after the first successful visit.
-const CACHE='rilearn-shell-2.1.1';
-const FILES=['./','./index.html','./style.css','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png','./data/index.js','./data/vocab-extra.js','./data/grammar.js','./js/grammar.js','./data/unit1.js','./data/unit2.js','./data/unit3.js','./data/unit4.js','./data/unit5-145.js','./data/course.js','./data/curated.js','./data/exercise-packs/pack-001-005.js','./js/app.js','./js/supabase-config.js','./js/sync.js','./js/account.js','./js/admin.js','./js/progress.js','./js/audio.js','./js/study.js','./js/story.js','./js/flashcard.js','./js/quiz.js','./js/exercises.js'];
+const CACHE='rilearn-shell-2.2';
+const FILES=['./','./index.html','./style.css','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png','./data/index.js','./data/vocab-extra.js','./data/grammar.js','./js/grammar.js','./data/unit1.js','./data/unit2.js','./data/unit3.js','./data/unit4.js','./data/unit5-145.js','./data/course.js','./data/curated.js','./data/exercise-packs/pack-001-005.js','./js/app.js','./js/supabase-config.js','./js/sync.js','./js/account.js','./js/admin.js','./js/progress.js','./js/audio.js','./js/study.js','./js/flashcard.js','./js/quiz.js','./js/exercises.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('rilearn-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

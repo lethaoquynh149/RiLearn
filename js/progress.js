@@ -2,9 +2,38 @@
 const STORAGE_KEY = 'rilearn.progress.v1';
 const intervals = [1,3,7,14,30];
 const dayKey = (date = new Date()) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
-const wordKey = w => JSON.stringify([w.unit,w.en,w.vi]);
-const wordMap = new Map(VOCAB_DATA.map(w => [wordKey(w),w]));
-const freshProgress = () => ({version:1,words:{},days:{},quizzes:[],exercises:{},grammar:{}});
+const wordKey = w => VOCAB_BY_ID.get(w.id)?.storageKey || w.storageKey;
+const wordMap = VOCAB_BY_STORAGE_KEY;
+// Keep valid historical aliases even when vocabulary is retired or an older
+// backup is imported; never silently delete learning records on an update.
+function validWordKey(key){
+  if(wordMap.has(key))return true;
+  if(typeof key!=='string'||key.length>4000)return false;
+  try{const a=JSON.parse(key);return Array.isArray(a)&&a.length===3&&/^unit(?:[1-9]|[1-9][0-9]|1[0-3][0-9]|14[0-5])$/.test(a[0])&&typeof a[1]==='string'&&typeof a[2]==='string';}catch{return false;}
+}
+function canonicalWordKey(key){return VOCAB_BY_ID.get(key)?.storageKey||key;}
+function cleanReviews(raw){
+  const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+  const int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+  for(const [id,r] of Object.entries(raw)){
+    if(!/^\d{1,3}\.\d{1,2}$/.test(id)||!r||typeof r!=='object')continue;
+    const review={items:{},self:null,answerOpen:!!r.answerOpen};
+    for(const [i,g] of Object.entries(r.items||{})){
+      if(!/^(?:0|[1-9]\d?|1\d\d)$/.test(i)||!g||typeof g!=='object'||!Array.isArray(g.inputs)||g.inputs.length>10||typeof g.correct!=='boolean')continue;
+      review.items[i]={inputs:g.inputs.map(v=>String(v).slice(0,1000)),correct:g.correct,solution:String(g.solution||'').slice(0,4000),completed:String(g.completed||'').slice(0,4000),at:int(g.at,8640000000000000)?g.at:0};
+    }
+    const g=r.self;
+    if(g&&int(g.total,1000)&&g.total>0&&int(g.correct,g.total)&&typeof g.draftStamp==='string'&&g.draftStamp.length<=80)review.self={correct:g.correct,total:g.total,draftStamp:g.draftStamp,at:int(g.at,8640000000000000)?g.at:0};
+    if(Object.keys(review.items).length||review.self||review.answerOpen)out[id]=review;
+  }
+  return out;
+}
+function draftStamp(value){const s=String(value||'');let a=2166136261,b=5381;for(let i=0;i<s.length;i++){a=Math.imul(a^s.charCodeAt(i),16777619);b=Math.imul(b,33)^s.charCodeAt(i);}return s.length+':'+(a>>>0).toString(16)+':'+(b>>>0).toString(16);}
+function reviewFor(id){return progress.exerciseReviews[id]||(progress.exerciseReviews[id]={items:{},self:null,answerOpen:false});}
+function validItemReview(review,inputs){return !!review&&JSON.stringify(review.inputs)===JSON.stringify(inputs.map(v=>String(v??'')));}
+function activeSelfReview(id,record){const r=progress.exerciseReviews[id]?.self;return r&&r.draftStamp===draftStamp(record.draft)?r:null;}
+
+const freshProgress = () => ({version:1,words:{},days:{},quizzes:[],exercises:{},grammar:{},exerciseReviews:{}});
 let progress = freshProgress();
 let storageIssue = '';
 try {
@@ -15,20 +44,22 @@ function validateProgress(raw) {
   if (!raw || raw.version !== 1 || !raw.words || !raw.days || !Array.isArray(raw.quizzes)) throw Error('Bản sao không hợp lệ.');
   const out = freshProgress();
   const integer = (v,max=1000000) => Number.isInteger(v) && v >= 0 && v <= max ? v : 0;
-  for (const [key,rec] of Object.entries(raw.words)) {
-    if (!wordMap.has(key) || !rec || typeof rec !== 'object') continue;
+  for (const [rawKey,rec] of Object.entries(raw.words)) {
+    const key=canonicalWordKey(rawKey);
+    if (!validWordKey(key) || !rec || typeof rec !== 'object') continue;
     out.words[key] = {attempts:integer(rec.attempts),correct:integer(rec.correct),wrong:integer(rec.wrong),level:integer(rec.level,5),due:Number.isFinite(rec.due)&&rec.due>=0&&rec.due<=8640000000000000?rec.due:0,last:Number.isFinite(rec.last)?rec.last:0};
   }
   for (const [date,keys] of Object.entries(raw.days)) {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Array.isArray(keys)) out.days[date]=[...new Set(keys.filter(k=>wordMap.has(k)))];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Array.isArray(keys)) out.days[date]=[...new Set(keys.map(canonicalWordKey).filter(validWordKey))];
   }
   out.quizzes = raw.quizzes.filter(q=>q && Number.isFinite(q.date) && q.date>0 && q.date<=8640000000000000 && Number.isInteger(q.total) && q.total>0 && q.total<=VOCAB_DATA.length && Number.isInteger(q.correct) && q.correct>=0 && q.correct<=q.total && Number.isInteger(q.timeout) && q.timeout>=0 && q.timeout<=q.total-q.correct).slice(0,200).map(q=>({date:q.date,total:q.total,correct:q.correct,timeout:q.timeout,mode:String(q.mode||'').slice(0,40)}));
   if(raw.exercises&&typeof raw.exercises==='object'){for(const [id,r] of Object.entries(raw.exercises)){if(!/^\d{1,3}\.\d{1,2}$/.test(id)||!r||typeof r!=='object')continue;out.exercises[id]={draft:typeof r.draft==='string'?r.draft.slice(0,50000):'',answers:Array.isArray(r.answers)?r.answers.slice(0,200).map(a=>Array.isArray(a)?a.slice(0,10).map(v=>String(v).slice(0,1000)):[]):[],checked:!!r.checked,done:!!r.done};}}
   if(raw.grammar&&typeof raw.grammar==='object'){for(const [id,r] of Object.entries(raw.grammar)){if(!/^\d{1,3}$/.test(id)||Number(id)<1||Number(id)>145||!r||typeof r!=='object')continue;out.grammar[id]={attempts:integer(r.attempts),done:!!r.done};}}
+  out.exerciseReviews=cleanReviews(raw.exerciseReviews);
   return out;
 }
-function saveProgress() {
-  if(typeof riAccount!=='undefined'&&riAccount){queueAccountSync();return;}
+function saveProgress(immediate=false) {
+  if(typeof riAccount!=='undefined'&&riAccount){queueAccountSync(immediate);return;}
   try { localStorage.setItem(STORAGE_KEY,JSON.stringify(progress)); storageIssue=''; }
   catch(e) {storageIssue='Không lưu được trên trình duyệt. Hãy xuất bản sao để giữ tiến độ.';}
 }
@@ -76,6 +107,18 @@ function renderProgress(){
   const done=Object.values(progress.exercises).filter(r=>r.done).length;
   const total=RI_COURSE.reduce((n,u)=>n+u.count,0);
   $('#exerciseProgressSummary').textContent=done+'/'+total+' nhóm bài đã chấm hoặc đánh dấu hoàn thành.';$('#exerciseProgressMeter').style.width=Math.min(100,done/total*100)+'%';
+  const history=$('#exerciseHistory');history.replaceChildren();
+  const attempted=Object.entries(progress.exercises).filter(([id,rec])=>rec.done||rec.checked||rec.draft.trim()||rec.answers.some(a=>a.some(v=>v.trim()))||exerciseGradeSummary(id)?.checked);
+  if(!attempted.length)history.append(el('p','muted','Chưa có bài đã lưu.'));
+  else{
+    history.append(el('h3','subheading','Bài tập đã làm'));
+    const list=el('div','exercise-history-list');
+    attempted.sort(([a],[b])=>Number(a.split('.')[0])-Number(b.split('.')[0])||Number(a.split('.')[1])-Number(b.split('.')[1])).forEach(([id,rec])=>{
+      const result=exerciseGradeSummary(id),row=el('div','list-row'),info=el('div');
+      const status=result?.checked?(result.self?'Tự chấm: ':'Điểm đã chấm: ')+result.correct+'/'+result.checked+(result.checked<result.total?' · '+result.checked+'/'+result.total+' câu đã chấm':''):rec.done?'Đã hoàn thành · chưa có điểm':'Đang làm';
+      info.append(el('strong','','Bài '+id),el('p','muted',status));row.append(info,action('Xem lại →','secondary small',()=>openExerciseById(id)));list.append(row);
+    });history.append(list);
+  }
   const grammarDone=Object.values(progress.grammar).filter(r=>r.done).length;
   $('#grammarProgressSummary').textContent=grammarDone+'/'+RI_COURSE.length+' Unit đã luyện đúng.';$('#grammarProgressMeter').style.width=grammarDone/RI_COURSE.length*100+'%';
   $('#storageNotice').textContent=storageIssue;

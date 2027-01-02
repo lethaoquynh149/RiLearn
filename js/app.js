@@ -21,7 +21,6 @@ function navigate(name){
   if(name==='study')renderStudy();
   if(name==='grammar')renderGrammar();
   if(name==='quizSetup')renderQuizSetup();
-  if(name==='stories')renderStory();
   if(name==='review')renderReview();
   if(name==='progress')renderProgress();
   if(name==='account')openAccount();
@@ -29,7 +28,7 @@ function navigate(name){
   if(name==='exercises')openExercises();
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
-initStudy();initStories();initFlash();initQuiz();initProgress();initExercises();initGrammar();initAdmin();initAccount();
-$('#libraryMeta').textContent=UNITS_LIST.length+' Unit · '+VOCAB_DATA.length+' mục từ vựng · '+UNITS_LIST.filter(u=>u.story).length+' truyện song ngữ';
+initStudy();initFlash();initQuiz();initProgress();initExercises();initGrammar();initAdmin();initAccount();
+$('#libraryMeta').textContent=UNITS_LIST.length+' Unit · '+VOCAB_DATA.length+' mục từ vựng';
 showScreen('home');updateHome();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

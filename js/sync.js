@@ -1,9 +1,15 @@
 // Pure three-way merge helpers. A server revision compare-and-swap prevents
 // two devices from overwriting each other's complete learning history.
 const copyState = value => JSON.parse(JSON.stringify(value));
-const equalState = (a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// JSONB changes object key order; compare values, not serialization order.
+function equalState(a,b){
+  if(a===b)return true;
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  const ak=Object.keys(a),bk=Object.keys(b);
+  return ak.length===bk.length&&ak.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&equalState(a[k],b[k]));
+}
 function hasStudyData(p){
-  return !!(Object.keys(p.words).length||Object.keys(p.days).length||p.quizzes.length||Object.keys(p.exercises).length||Object.keys(p.grammar).length);
+  return !!(Object.keys(p.words).length||Object.keys(p.days).length||p.quizzes.length||Object.keys(p.exercises).length||Object.keys(p.grammar).length||Object.keys(p.exerciseReviews||{}).length);
 }
 function mergedRow(base,local,remote,combine){
   if(equalState(local,base))return remote;
@@ -51,6 +57,12 @@ function mergeStudyProgress(base,local,remote,guestImport=false){
     }
     return row;
   });
+  const exerciseReviews=mergeMaps(base.exerciseReviews||{},local.exerciseReviews||{},remote.exerciseReviews||{},(old,a,b)=>{
+    const newest=(_,x,y)=>(x?.at||0)>=(y?.at||0)?x:y;
+    return {items:mergeMaps(old?.items||{},a.items||{},b.items||{},newest),
+      self:mergedRow(old?.self,a.self,b.self,newest)??null,
+      answerOpen:mergedRow(old?.answerOpen,a.answerOpen,b.answerOpen,(_,x,y)=>!!(x||y))};
+  });
   let quizzes;
   if(equalState(local.quizzes,base.quizzes))quizzes=remote.quizzes;
   else if(equalState(remote.quizzes,base.quizzes))quizzes=local.quizzes;
@@ -61,5 +73,5 @@ function mergeStudyProgress(base,local,remote,guestImport=false){
     const unique=new Map([...remote.quizzes,...local.quizzes].map(q=>[JSON.stringify(q),q]));
     quizzes=[...unique.entries()].filter(([k])=>!baseKeys.has(k)||(localKeys.has(k)&&remoteKeys.has(k))).map(([,q])=>q).sort((a,b)=>b.date-a.date).slice(0,200);
   }
-  return {state:validateProgress({version:1,words,days,quizzes,exercises,grammar}),conflicts};
+  return {state:validateProgress({version:1,words,days,quizzes,exercises,grammar,exerciseReviews}),conflicts};
 }

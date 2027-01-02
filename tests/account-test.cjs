@@ -11,7 +11,7 @@ class Node {
 }
 const ids={};for(const match of html.matchAll(/<([a-z]+)[^>]*?\bid="([^"]+)"[^>]*>/gi)){ids[match[2]]=new Node(match[1]);}
 for(const [id,values] of Object.entries({quizDirections:['en-vi','vi-en','mixed'],quizCounts:['10','20','50','100','all'],quizTimes:['5','10','0']}))for(const value of values){const b=new Node('button');b.dataset.value=value;ids[id].append(b);}
-ids.flashDirection.value='en-vi';ids.storyMode.value='bi';ids.storyAccent.value='en-GB';
+ids.flashDirection.value='en-vi';
 const storage=new Map(),document={querySelector:s=>ids[s.slice(1)],querySelectorAll:s=>s==='.screen'?Object.entries(ids).filter(([k])=>k.endsWith('Screen')).map(([,v])=>v):[],head:new Node('head'),createElement:t=>new Node(t),createTextNode:t=>({textContent:t}),addEventListener:()=>{}};
 let perf=0;const context={console,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},Option:function(t,v){const n=new Node('option');n.textContent=t;n.value=v;return n;},Date,performance:{now:()=>perf},navigator:{},location:{protocol:'http:',origin:'https://rilearn.example.test',pathname:'/'},setInterval:()=>1,clearInterval:()=>{},setTimeout:()=>2,clearTimeout:()=>{},confirm:()=>true};
 context.window=context;context.scrollTo=()=>{};vm.createContext(context);
@@ -38,7 +38,7 @@ for(const f of scripts)run(fs.readFileSync(root+f,'utf8'));
     if(operation==='insert'){if(row)return {error:{code:'23505'}};rows.set(id,JSON.parse(JSON.stringify(payload)));return {data:{revision:1},error:null};}
     if(forceConflict){forceConflict=false;rows.set(id,{...row,revision:row.revision+1,state:{...row.state,grammar:{...row.state.grammar,'8':{attempts:1,done:true}}}});return {data:null,error:null};}
     if(!row||row.revision!==filters.revision)return {data:null,error:null};
-    rows.set(id,{user_id:id,...JSON.parse(JSON.stringify(payload))});return {data:{revision:payload.revision},error:null};
+    rows.set(id,{...row,user_id:id,...JSON.parse(JSON.stringify(payload))});return {data:{revision:payload.revision},error:null};
    }
    return q;
  }};
@@ -72,6 +72,30 @@ for(const f of scripts)run(fs.readFileSync(root+f,'utf8'));
  // Changes made while sync request runs must remain.
  let release;blocker=new Promise(r=>release=r);const inflight=run('syncAccount()');
  run('progress.grammar["9"]={attempts:1,done:true};saveProgress()');release();await inflight;await run('syncAccount()');assert.equal(rows.get('a').state.grammar['9'].done,true);
+ // A completed answer and review are sent in different columns in one CAS.
+ run('progress.exercises["1.1"]={draft:"",answers:[["is taking"]],checked:true,done:true};reviewFor("1.1").items[0]={inputs:["is taking"],correct:true,solution:"is taking",completed:"Example",at:1};saveProgress()');
+ await run('syncAccount()');
+ assert.equal(rows.get('a').state.exercises['1.1'].answers[0][0],'is taking');
+ assert.equal(rows.get('a').state.exerciseReviews,undefined);
+ assert.equal(rows.get('a').exercise_reviews['1.1'].items[0].correct,true);
+ // Old v2.1 writer changes state without touching the new review column.
+ rows.get('a').state.grammar['11']={attempts:1,done:true};rows.get('a').revision++;
+ await run('pollAccountRevision()');
+ assert.equal(run('progress.exerciseReviews["1.1"].items[0].solution'),'is taking');
+ assert.equal(run('progress.grammar["11"].done'),true);
+ // Revise question on remote device and retain score metadata; display validates against actual answers.
+ const oldReviewed=rows.get('a');oldReviewed.state.exercises['1.1'].answers[0][0]='changed';oldReviewed.state.exercises['1.1'].checked=false;oldReviewed.revision++;
+ await run('pollAccountRevision()');assert.equal(run('validItemReview(progress.exerciseReviews["1.1"].items[0],progress.exercises["1.1"].answers[0])'),false);
+ // Timer-only upload and automatic retry; no manual sync button.
+ const timers=new Map();let timerId=100;context.setTimeout=(f,ms)=>{timers.set(++timerId,{f,ms});return timerId;};context.clearTimeout=id=>timers.delete(id);
+ const tickSync=async()=>{const id=run('riSyncTimer'),t=timers.get(id);assert.ok(t,'scheduled sync');timers.delete(id);t.f();await new Promise(r=>setImmediate(r));};
+ run('recordAttempt(VOCAB_DATA[2],true)');await tickSync();
+ assert.equal(rows.get('a').state.words[run('wordKey(VOCAB_DATA[2])')].correct,1);
+ fail=true;run('recordAttempt(VOCAB_DATA[3],false)');await tickSync();assert.match(ids.accountSyncStatus.textContent,/tự thử lại/);
+ fail=false;await tickSync();assert.equal(rows.get('a').state.words[run('wordKey(VOCAB_DATA[3])')].wrong,1);
+ assert.equal(ids.accountSyncNow,undefined);
+ context.setTimeout=()=>2;context.clearTimeout=()=>{};
+ console.log('PASS: review column round-trip, old-client compatibility, stale grade invalidation and automatic timer/retry sync.');
  // Separate accounts and guest restoration.
  activeId='b';run('setAccountUser(userB)');await new Promise(r=>setImmediate(r));assert.equal(run('hasStudyData(progress)'),false);
  run('progress.grammar["2"]={attempts:1,done:true};saveProgress()');await run('syncAccount()');assert.equal(rows.get('b').state.grammar['2'].done,true);assert.equal(rows.get('a').state.grammar['2'],undefined);

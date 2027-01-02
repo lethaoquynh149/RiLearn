@@ -1,3 +1,4 @@
+// Permanent vocabulary IDs and storage aliases: never regenerate or change existing ones.
 window.UNIT_DATA = window.UNIT_DATA || [];
 window.UNIT_DATA.push({
   "id": "unit4",
@@ -9,7 +10,9 @@ window.UNIT_DATA.push({
       "vi": "thích hơn",
       "note": "",
       "exEn": "I prefer tea to coffee.",
-      "exVi": "Tôi thích trà hơn cà phê."
+      "exVi": "Tôi thích trà hơn cà phê.",
+      "id": "rl-w-000283",
+      "storageKey": "[\"unit4\",\"prefer\",\"thích hơn\"]"
     },
     {
       "en": "realise",
@@ -17,7 +20,9 @@ window.UNIT_DATA.push({
       "vi": "nhận ra",
       "note": "",
       "exEn": "I realise what you mean.",
-      "exVi": "Tôi nhận ra ý bạn."
+      "exVi": "Tôi nhận ra ý bạn.",
+      "id": "rl-w-000284",
+      "storageKey": "[\"unit4\",\"realise\",\"nhận ra\"]"
     },
     {
       "en": "recognise",
@@ -25,7 +30,9 @@ window.UNIT_DATA.push({
       "vi": "nhận ra, nhận diện",
       "note": "",
       "exEn": "Do you recognise him?",
-      "exVi": "Bạn có nhận ra anh ấy không?"
+      "exVi": "Bạn có nhận ra anh ấy không?",
+      "id": "rl-w-000285",
+      "storageKey": "[\"unit4\",\"recognise\",\"nhận ra, nhận diện\"]"
     },
     {
       "en": "suppose",
@@ -33,7 +40,9 @@ window.UNIT_DATA.push({
       "vi": "cho rằng, giả sử",
       "note": "",
       "exEn": "I suppose you’re right.",
-      "exVi": "Tôi cho rằng bạn đúng."
+      "exVi": "Tôi cho rằng bạn đúng.",
+      "id": "rl-w-000286",
+      "storageKey": "[\"unit4\",\"suppose\",\"cho rằng, giả sử\"]"
     },
     {
       "en": "remember",
@@ -41,7 +50,9 @@ window.UNIT_DATA.push({
       "vi": "nhớ",
       "note": "",
       "exEn": "I don’t remember her name.",
-      "exVi": "Tôi không nhớ tên cô ấy."
+      "exVi": "Tôi không nhớ tên cô ấy.",
+      "id": "rl-w-000287",
+      "storageKey": "[\"unit4\",\"remember\",\"nhớ\"]"
     },
     {
       "en": "mean",
@@ -49,7 +60,9 @@ window.UNIT_DATA.push({
       "vi": "có nghĩa, muốn nói",
       "note": "",
       "exEn": "Do you understand what I mean?",
-      "exVi": "Bạn có hiểu ý tôi không?"
+      "exVi": "Bạn có hiểu ý tôi không?",
+      "id": "rl-w-000288",
+      "storageKey": "[\"unit4\",\"mean\",\"có nghĩa, muốn nói\"]"
     },
     {
       "en": "belong to",
@@ -57,7 +70,9 @@ window.UNIT_DATA.push({
       "vi": "thuộc về",
       "note": "",
       "exEn": "Who does this umbrella belong to?",
-      "exVi": "Chiếc ô này thuộc về ai?"
+      "exVi": "Chiếc ô này thuộc về ai?",
+      "id": "rl-w-000289",
+      "storageKey": "[\"unit4\",\"belong to\",\"thuộc về\"]"
     },
     {
       "en": "fit",
@@ -65,7 +80,9 @@ window.UNIT_DATA.push({
       "vi": "vừa vặn",
       "note": "",
       "exEn": "These gloves don’t fit me.",
-      "exVi": "Đôi găng tay này không vừa với tôi."
+      "exVi": "Đôi găng tay này không vừa với tôi.",
+      "id": "rl-w-000290",
+      "storageKey": "[\"unit4\",\"fit\",\"vừa vặn\"]"
     },
     {
       "en": "contain",
@@ -73,7 +90,9 @@ window.UNIT_DATA.push({
       "vi": "chứa",
       "note": "",
       "exEn": "This bottle contains water.",
-      "exVi": "Chai này chứa nước."
+      "exVi": "Chai này chứa nước.",
+      "id": "rl-w-000291",
+      "storageKey": "[\"unit4\",\"contain\",\"chứa\"]"
     },
     {
       "en": "consist of",
@@ -81,7 +100,9 @@ window.UNIT_DATA.push({
       "vi": "bao gồm",
       "note": "",
       "exEn": "Air consists mainly of nitrogen and oxygen.",
-      "exVi": "Không khí chủ yếu gồm nitơ và oxy."
+      "exVi": "Không khí chủ yếu gồm nitơ và oxy.",
+      "id": "rl-w-000292",
+      "storageKey": "[\"unit4\",\"consist of\",\"bao gồm\"]"
     },
     {
       "en": "seem",
@@ -89,7 +110,9 @@ window.UNIT_DATA.push({
       "vi": "có vẻ",
       "note": "",
       "exEn": "Anna doesn’t seem very happy right now.",
-      "exVi": "Anna có vẻ không vui lắm lúc này."
+      "exVi": "Anna có vẻ không vui lắm lúc này.",
+      "id": "rl-w-000293",
+      "storageKey": "[\"unit4\",\"seem\",\"có vẻ\"]"
     },
     {
       "en": "opinion",
@@ -97,7 +120,9 @@ window.UNIT_DATA.push({
       "vi": "ý kiến, quan điểm",
       "note": "",
       "exEn": "What is your opinion?",
-      "exVi": "Ý kiến của bạn là gì?"
+      "exVi": "Ý kiến của bạn là gì?",
+      "id": "rl-w-000294",
+      "storageKey": "[\"unit4\",\"opinion\",\"ý kiến, quan điểm\"]"
     },
     {
       "en": "consider",
@@ -105,7 +130,9 @@ window.UNIT_DATA.push({
       "vi": "cân nhắc",
       "note": "",
       "exEn": "She is considering it.",
-      "exVi": "Cô ấy đang cân nhắc điều đó."
+      "exVi": "Cô ấy đang cân nhắc điều đó.",
+      "id": "rl-w-000295",
+      "storageKey": "[\"unit4\",\"consider\",\"cân nhắc\"]"
     },
     {
       "en": "give up",
@@ -113,7 +140,9 @@ window.UNIT_DATA.push({
       "vi": "từ bỏ",
       "note": "",
       "exEn": "Nicky is thinking of giving up her job.",
-      "exVi": "Nicky đang cân nhắc nghỉ việc."
+      "exVi": "Nicky đang cân nhắc nghỉ việc.",
+      "id": "rl-w-000296",
+      "storageKey": "[\"unit4\",\"give up\",\"từ bỏ\"]"
     },
     {
       "en": "smell",
@@ -121,7 +150,9 @@ window.UNIT_DATA.push({
       "vi": "có mùi, ngửi",
       "note": "",
       "exEn": "This smells good.",
-      "exVi": "Cái này có mùi thơm."
+      "exVi": "Cái này có mùi thơm.",
+      "id": "rl-w-000297",
+      "storageKey": "[\"unit4\",\"smell\",\"có mùi, ngửi\"]"
     },
     {
       "en": "taste",
@@ -129,7 +160,9 @@ window.UNIT_DATA.push({
       "vi": "có vị, nếm",
       "note": "",
       "exEn": "This soup doesn’t taste very good.",
-      "exVi": "Món súp này không ngon lắm."
+      "exVi": "Món súp này không ngon lắm.",
+      "id": "rl-w-000298",
+      "storageKey": "[\"unit4\",\"taste\",\"có vị, nếm\"]"
     },
     {
       "en": "feel",
@@ -137,7 +170,9 @@ window.UNIT_DATA.push({
       "vi": "cảm thấy",
       "note": "",
       "exEn": "I usually feel tired in the morning.",
-      "exVi": "Tôi thường thấy mệt vào buổi sáng."
+      "exVi": "Tôi thường thấy mệt vào buổi sáng.",
+      "id": "rl-w-000299",
+      "storageKey": "[\"unit4\",\"feel\",\"cảm thấy\"]"
     },
     {
       "en": "selfish",
@@ -145,7 +180,9 @@ window.UNIT_DATA.push({
       "vi": "ích kỷ",
       "note": "",
       "exEn": "He’s being so selfish.",
-      "exVi": "Anh ấy đang cư xử thật ích kỷ."
+      "exVi": "Anh ấy đang cư xử thật ích kỷ.",
+      "id": "rl-w-000300",
+      "storageKey": "[\"unit4\",\"selfish\",\"ích kỷ\"]"
     },
     {
       "en": "behave",
@@ -153,7 +190,9 @@ window.UNIT_DATA.push({
       "vi": "cư xử",
       "note": "",
       "exEn": "He’s behaving selfishly now.",
-      "exVi": "Lúc này anh ấy đang cư xử ích kỷ."
+      "exVi": "Lúc này anh ấy đang cư xử ích kỷ.",
+      "id": "rl-w-000301",
+      "storageKey": "[\"unit4\",\"behave\",\"cư xử\"]"
     },
     {
       "en": "icy",
@@ -161,7 +200,9 @@ window.UNIT_DATA.push({
       "vi": "phủ băng, trơn vì băng",
       "note": "",
       "exEn": "The path is icy.",
-      "exVi": "Lối đi phủ băng."
+      "exVi": "Lối đi phủ băng.",
+      "id": "rl-w-000302",
+      "storageKey": "[\"unit4\",\"icy\",\"phủ băng, trơn vì băng\"]"
     },
     {
       "en": "slip",
@@ -169,7 +210,9 @@ window.UNIT_DATA.push({
       "vi": "trượt chân",
       "note": "",
       "exEn": "Don’t slip.",
-      "exVi": "Đừng để trượt chân."
+      "exVi": "Đừng để trượt chân.",
+      "id": "rl-w-000303",
+      "storageKey": "[\"unit4\",\"slip\",\"trượt chân\"]"
     },
     {
       "en": "take risks",
@@ -177,7 +220,9 @@ window.UNIT_DATA.push({
       "vi": "chấp nhận rủi ro",
       "note": "",
       "exEn": "I don’t like to take risks.",
-      "exVi": "Tôi không thích mạo hiểm."
+      "exVi": "Tôi không thích mạo hiểm.",
+      "id": "rl-w-000304",
+      "storageKey": "[\"unit4\",\"take risks\",\"chấp nhận rủi ro\"]"
     },
     {
       "en": "control",
@@ -185,7 +230,9 @@ window.UNIT_DATA.push({
       "vi": "kiểm soát; sự kiểm soát",
       "note": "",
       "exEn": "It is something they can control.",
-      "exVi": "Đó là điều họ có thể kiểm soát."
+      "exVi": "Đó là điều họ có thể kiểm soát.",
+      "id": "rl-w-000305",
+      "storageKey": "[\"unit4\",\"control\",\"kiểm soát; sự kiểm soát\"]"
     },
     {
       "en": "mainly",
@@ -193,7 +240,9 @@ window.UNIT_DATA.push({
       "vi": "chủ yếu",
       "note": "",
       "exEn": "Air consists mainly of nitrogen and oxygen.",
-      "exVi": "Không khí chủ yếu gồm nitơ và oxy."
+      "exVi": "Không khí chủ yếu gồm nitơ và oxy.",
+      "id": "rl-w-000306",
+      "storageKey": "[\"unit4\",\"mainly\",\"chủ yếu\"]"
     },
     {
       "en": "nitrogen",
@@ -201,7 +250,9 @@ window.UNIT_DATA.push({
       "vi": "nitơ",
       "note": "",
       "exEn": "Air contains nitrogen.",
-      "exVi": "Không khí chứa nitơ."
+      "exVi": "Không khí chứa nitơ.",
+      "id": "rl-w-000307",
+      "storageKey": "[\"unit4\",\"nitrogen\",\"nitơ\"]"
     },
     {
       "en": "oxygen",
@@ -209,7 +260,9 @@ window.UNIT_DATA.push({
       "vi": "oxy",
       "note": "",
       "exEn": "Air contains oxygen.",
-      "exVi": "Không khí chứa oxy."
+      "exVi": "Không khí chứa oxy.",
+      "id": "rl-w-000308",
+      "storageKey": "[\"unit4\",\"oxygen\",\"oxy\"]"
     },
     {
       "en": "be interested in",
@@ -217,7 +270,9 @@ window.UNIT_DATA.push({
       "vi": "quan tâm, hứng thú với",
       "note": "",
       "exEn": "Would you be interested in buying it?",
-      "exVi": "Bạn có quan tâm đến việc mua nó không?"
+      "exVi": "Bạn có quan tâm đến việc mua nó không?",
+      "id": "rl-w-000309",
+      "storageKey": "[\"unit4\",\"be interested in\",\"quan tâm, hứng thú với\"]"
     },
     {
       "en": "make up one's mind",
@@ -225,7 +280,9 @@ window.UNIT_DATA.push({
       "vi": "quyết định",
       "note": "",
       "exEn": "I can’t make up my mind.",
-      "exVi": "Tôi chưa thể quyết định."
+      "exVi": "Tôi chưa thể quyết định.",
+      "id": "rl-w-000310",
+      "storageKey": "[\"unit4\",\"make up one's mind\",\"quyết định\"]"
     },
     {
       "en": "worried",
@@ -233,7 +290,9 @@ window.UNIT_DATA.push({
       "vi": "lo lắng",
       "note": "",
       "exEn": "You look worried.",
-      "exVi": "Bạn trông có vẻ lo lắng."
+      "exVi": "Bạn trông có vẻ lo lắng.",
+      "id": "rl-w-000311",
+      "storageKey": "[\"unit4\",\"worried\",\"lo lắng\"]"
     },
     {
       "en": "gloves",
@@ -241,7 +300,9 @@ window.UNIT_DATA.push({
       "vi": "găng tay",
       "note": "",
       "exEn": "These gloves are too small.",
-      "exVi": "Đôi găng tay này quá nhỏ."
+      "exVi": "Đôi găng tay này quá nhỏ.",
+      "id": "rl-w-000312",
+      "storageKey": "[\"unit4\",\"gloves\",\"găng tay\"]"
     },
     {
       "en": "patient",
@@ -249,7 +310,9 @@ window.UNIT_DATA.push({
       "vi": "kiên nhẫn",
       "note": "",
       "exEn": "You’re normally very patient.",
-      "exVi": "Bạn thường rất kiên nhẫn."
+      "exVi": "Bạn thường rất kiên nhẫn.",
+      "id": "rl-w-000313",
+      "storageKey": "[\"unit4\",\"patient\",\"kiên nhẫn\"]"
     },
     {
       "en": "unreasonable",
@@ -257,7 +320,9 @@ window.UNIT_DATA.push({
       "vi": "vô lý",
       "note": "",
       "exEn": "Why are you being so unreasonable?",
-      "exVi": "Sao bạn lại cư xử vô lý như vậy?"
+      "exVi": "Sao bạn lại cư xử vô lý như vậy?",
+      "id": "rl-w-000314",
+      "storageKey": "[\"unit4\",\"unreasonable\",\"vô lý\"]"
     },
     {
       "en": "get married",
@@ -265,7 +330,9 @@ window.UNIT_DATA.push({
       "vi": "kết hôn",
       "note": "",
       "exEn": "They’ve just got married.",
-      "exVi": "Họ vừa kết hôn."
+      "exVi": "Họ vừa kết hôn.",
+      "id": "rl-w-000315",
+      "storageKey": "[\"unit4\",\"get married\",\"kết hôn\"]"
     },
     {
       "en": "at the moment",
@@ -273,56 +340,9 @@ window.UNIT_DATA.push({
       "vi": "lúc này, hiện tại",
       "note": "",
       "exEn": "Sarah is being very nice to me at the moment.",
-      "exVi": "Lúc này Sarah đang đối xử rất tốt với tôi."
+      "exVi": "Lúc này Sarah đang đối xử rất tốt với tôi.",
+      "id": "rl-w-000316",
+      "storageKey": "[\"unit4\",\"at the moment\",\"lúc này, hiện tại\"]"
     }
-  ],
-  "story": {
-    "title": "Making Up Her Mind",
-    "highlights": [
-      "prefer",
-      "realise",
-      "recognise",
-      "suppose",
-      "remember",
-      "mean",
-      "belong to",
-      "fit",
-      "contain",
-      "consist of",
-      "seem",
-      "opinion",
-      "consider",
-      "give up",
-      "smell",
-      "taste",
-      "feel",
-      "selfish",
-      "behave",
-      "icy",
-      "slip",
-      "take risks",
-      "control",
-      "mainly",
-      "nitrogen",
-      "oxygen",
-      "be interested in",
-      "make up one's mind",
-      "worried",
-      "gloves",
-      "patient",
-      "unreasonable",
-      "get married",
-      "at the moment"
-    ],
-    "paragraphs": [
-      {
-        "en": "Mina is thinking about changing jobs. She likes her colleagues, but she feels tired every morning and cannot make up her mind. Her friend asks for her opinion and advises her to consider all the options.",
-        "vi": "Mina đang cân nhắc đổi việc. Cô ấy quý đồng nghiệp nhưng cảm thấy mệt mỗi sáng và chưa thể quyết định. Bạn cô hỏi ý kiến và khuyên cô cân nhắc tất cả các lựa chọn."
-      },
-      {
-        "en": "At a café, her friend notices that Mina looks worried. The coffee smells wonderful, and Mina seems happier after the conversation. She decides not to take unnecessary risks.",
-        "vi": "Tại một quán cà phê, bạn cô nhận thấy Mina trông lo lắng. Cà phê có mùi tuyệt vời, và Mina có vẻ vui hơn sau cuộc trò chuyện. Cô quyết định không chấp nhận những rủi ro không cần thiết."
-      }
-    ]
-  }
+  ]
 });
