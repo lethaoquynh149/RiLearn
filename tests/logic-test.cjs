@@ -3,7 +3,7 @@ const root=require('path').resolve(__dirname,'..')+'/';
 const html=fs.readFileSync(root+'index.html','utf8');
 class Node {
  constructor(tag='div'){this.tag=tag;this.children=[];this.style={};this.dataset={};this.attrs={};this.className='';this.hidden=false;this.disabled=false;this.value='';this._text='';this.classList={add:(...n)=>this.className+=' '+n.join(' '),remove:()=>{},toggle:()=>{}}}
- set textContent(t){this._text=String(t);this.children=[]} get textContent(){return this._text+this.children.map(x=>x.textContent||'').join('')}
+ set textContent(t){this._text=String(t);this.children=[]} get textContent(){return this._text+this.children.map(x=>x.textContent||'').join('')} get options(){return this.children.filter(c=>c.tag==='option')}
  append(...nodes){this.children.push(...nodes)} replaceChildren(...nodes){this.children=nodes;this._text=''}
  setAttribute(k,v){this.attrs[k]=v} removeAttribute(k){delete this.attrs[k]}
  addEventListener(k,v){this['on'+k]=v} matches(){return false}
@@ -18,12 +18,12 @@ context.window=context;context.scrollTo=()=>{};vm.createContext(context);
 function run(s){return vm.runInContext(s,context);}
 const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]);
 for(const f of scripts)run(fs.readFileSync(root+f,'utf8'));
-assert.equal(run('VOCAB_DATA.length'),115);
-assert.equal(run('wordMap.size'),115);
-assert.match(ids.libraryMeta.textContent,/115/);
+assert.equal(run('VOCAB_DATA.length'),1027);
+assert.equal(run('wordMap.size'),1027);
+assert.match(ids.libraryMeta.textContent,/1027/);assert.equal(run('UNITS_LIST.length'),145);assert.equal(ids.exerciseUnit.options.length,145);
 run('navigate("study")');assert.equal(ids.studyGrid.children.length,45);
 run('studyUnit="unit2";renderStudy()');assert.equal(ids.studyGrid.children.length,70);
-ids.studySearch.value='<script>';run('renderStudy()');assert.match(ids.studyGrid.textContent,/Không tìm/);ids.studySearch.value='';
+run('studyUnit="unit145";renderStudy()');assert.equal(ids.studyGrid.children.length,6);ids.studySearch.value='<script>' ;run('renderStudy()');assert.match(ids.studyGrid.textContent,/Không tìm/);ids.studySearch.value='';
 run('navigate("stories")');assert.ok(ids.storyContent.children.length>2);
 assert.ok(run('document.querySelector("#storyContent").children.some(a=>a.children.some(b=>b.children?.some(c=>c.className==="highlight")))'));
 run('navigate("flash");');assert.equal(ids.flashKnown.disabled,true);run('flashFlipped=true;drawFlash();rateFlash(false)');assert.equal(run('dueWords().length'),1);run('flashFlipped=true;drawFlash();rateFlash(true)');assert.equal(run('progress.days[dayKey()].length'),2);
@@ -35,4 +35,20 @@ run('startQuiz(quiz.wrong,{mode:"mixed",seconds:0,source:"Retry"});answerQuiz(tr
 run('startQuiz(VOCAB_DATA.slice(0,1),{mode:"en-vi",seconds:5,source:"Quiz"})');perf=5200;run('tick()');assert.match(ids.quizFeedback.textContent,/Hết giờ/);run('nextQuestion()');assert.equal(ids.resTimeout.textContent,'1');
 run('navigate("progress")');assert.equal(ids.quizHistory.children.length,3);assert.equal(run('validateProgress(JSON.parse(localStorage.getItem(STORAGE_KEY))).quizzes.length'),3);
 assert.throws(()=>run('validateProgress({})'));assert.equal(run('validateProgress({version:1,words:{"unknown":{}},days:{},quizzes:[]}).words.unknown'),undefined);
-console.log('PASS: initialization, 115 unique words, unit search, story highlight, flashcards, review, random choice uniqueness, scoring, retries, timeout, history, LocalStorage serialization, invalid import validation.');
+// Exercise content and persistence tests.
+for(let n=1;n<=145;n++)run(fs.readFileSync(root+'data/exercises/unit'+n+'.js','utf8'));
+assert.equal(run('Object.values(RI_SOURCE).reduce((n,u)=>n+u.groups.length,0)'),566);
+assert.equal(run('Object.values(RI_CURATED).reduce((n,g)=>n+g.items.length,0)'),141);
+assert.equal(run('matchesAnswer("I’m not listening",["I am not listening"])'),true);
+assert.equal(run('matchesAnswer("doesn’t drink",["does not drink"])'),true);
+assert.equal(run('matchesAnswer("do you go",["does he go"])'),false);
+run('currentSource=RI_SOURCE[1];exerciseUnit=1;exerciseGroupIndex=0;renderExerciseGroup()');
+assert.match(ids.exerciseBody.textContent,/Bài 1.1/);
+run('const rec=sourceRecord("1.1");rec.answers=[["is taking"]];rec.done=true;saveProgress()');
+assert.equal(run('validateProgress(JSON.parse(localStorage.getItem(STORAGE_KEY))).exercises["1.1"].answers[0][0]'),'is taking');
+run('currentSource=RI_SOURCE[145];exerciseUnit=145;exerciseGroupIndex=3;renderExerciseGroup()');
+assert.match(ids.exerciseBody.textContent,/Bài 145.4/);
+assert.match(ids.exerciseBody.textContent,/Nghe và dịch câu/);
+assert.equal(ids.exerciseNextGroup.disabled,true);
+console.log('PASS: 145 units, 566 source exercise groups, 141 interactive graded items, answer normalization, persisted exercise answers, first/last exercise screens.');
+console.log('PASS: initialization, 1027 unique words, unit search, story highlight, flashcards, review, random choice uniqueness, scoring, retries, timeout, history, LocalStorage serialization, invalid import validation.');

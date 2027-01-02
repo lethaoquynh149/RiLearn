@@ -1,13 +1,13 @@
 let studyUnit = UNITS_LIST[0]?.id;
 function initStudy(){
   $('#studySearch').addEventListener('input',renderStudy);
+  const select=$('#studyUnitSelect');UNITS_LIST.forEach(u=>select.append(new Option(u.name+' — '+(RI_COURSE.find(c=>'unit'+c.id===u.id)?.title||''),u.id)));select.onchange=()=>{studyUnit=select.value;renderStudy();};
 }
 function renderStudy(){
-  $('#studyTabs').replaceChildren();
-  UNITS_LIST.forEach(u=>{const b=action(u.name,'',()=>{studyUnit=u.id;renderStudy();});b.setAttribute('aria-pressed',String(studyUnit===u.id));$('#studyTabs').append(b);});
+  $('#studyUnitSelect').value=studyUnit;
   const term=$('#studySearch').value.trim().toLocaleLowerCase('vi');
   const list=VOCAB_DATA.filter(w=>w.unit===studyUnit && [w.en,w.vi].some(s=>s.toLocaleLowerCase('vi').includes(term)));
-  $('#studyCount').textContent=list.length+' từ vựng';
+  $('#studyCount').textContent=list.length+' từ vựng'+(Number(studyUnit.replace('unit',''))>4?' · Bộ từ tiêu biểu':'');
   $('#studyGrid').replaceChildren();
   if(!list.length){$('#studyGrid').append(el('p','panel empty','Không tìm thấy từ phù hợp.'));return;}
   list.forEach(w=>{
