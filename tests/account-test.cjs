@@ -79,5 +79,22 @@ for(const f of scripts)run(fs.readFileSync(root+f,'utf8'));
  activeId='a';run('setAccountUser(userA)');await new Promise(r=>setImmediate(r));assert.equal(run('progress.grammar["1"].done'),true);
  run('accountReplaceProgress(freshProgress())');await run('syncAccount()');assert.deepEqual(rows.get('a').state.grammar,{});assert.equal(rows.get('b').state.grammar['2'].done,true);
  assert.equal(run('readGuestProgress().words[wordKey(VOCAB_DATA[0])].attempts'),1);
+ // Admin access is controlled by RPC, never inferred from email or profile metadata.
+ const adminReport={id:'b',email:'b@example.test',name:'Test learner',stats:{words:1,mastered:0,grammar:1,exercises:0,quiz_total:4,quiz_correct:3},units:[{unit:1,words:1,mastered:0,grammar:true,exercises:0}],quizzes:[]};
+ context.mockClient.rpc=async (name,args)=>{
+   if(name==='rilearn_admin_status')return {data:activeId==='a',error:null};
+   if(activeId!=='a')return {error:{code:'42501'}};
+   if(name==='rilearn_admin_list')return {data:{total:1,rows:[adminReport]},error:null};
+   if(name==='rilearn_admin_detail')return {data:adminReport,error:null};
+   throw Error('Unknown RPC');
+ };
+ await run('checkAdmin()');assert.equal(ids.adminNav.hidden,false);
+ run('navigate("admin")');await new Promise(r=>setImmediate(r));
+ assert.match(ids.adminRows.textContent,/Test learner/);
+ await run('loadAdminDetail("b")');assert.match(ids.adminDetail.textContent,/Unit 1/);
+ activeId='b';run('setAccountUser(userB)');await new Promise(r=>setImmediate(r));
+ assert.equal(ids.adminNav.hidden,true);assert.equal(ids.adminDetail.textContent,'');assert.equal(ids.adminRows.textContent,'');
+ run('navigate("admin")');assert.equal(run('activeScreen'),'account');
+ console.log('PASS: admin navigation, roster, unit detail, and clearing student data on account switch.');
  console.log('PASS: guest import, account separation, revision conflict/retry, offline persistence, concurrent edits, reset, exercise object reference.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

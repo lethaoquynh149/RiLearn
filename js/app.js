@@ -13,6 +13,7 @@ function showScreen(name){
   window.scrollTo(0,0);
 }
 function navigate(name){
+  if(name==='admin'&&!riAdmin){navigate('account');return;}
   if(activeScreen==='quiz'&&name!=='quiz'&&!quiz?.finished&&!confirm('Thoát bài kiểm tra? Các từ đã trả lời vẫn được lưu, nhưng bài chưa hoàn thành sẽ không vào lịch sử.'))return;
   if(name==='flash'){openFlash();return;}
   showScreen(name);
@@ -24,10 +25,11 @@ function navigate(name){
   if(name==='review')renderReview();
   if(name==='progress')renderProgress();
   if(name==='account')openAccount();
+  if(name==='admin')loadAdmin();
   if(name==='exercises')openExercises();
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
-initStudy();initStories();initFlash();initQuiz();initProgress();initExercises();initGrammar();initAccount();
+initStudy();initStories();initFlash();initQuiz();initProgress();initExercises();initGrammar();initAdmin();initAccount();
 $('#libraryMeta').textContent=UNITS_LIST.length+' Unit · '+VOCAB_DATA.length+' mục từ vựng · '+UNITS_LIST.filter(u=>u.story).length+' truyện song ngữ';
 showScreen('home');updateHome();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -37,3 +37,28 @@
 .account-nav:hover{background:#fbe7ef}.account-home{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}.account-home h2{font-size:1rem;margin-bottom:4px}.account-home p{line-height:1.45}.account-home button{flex-shrink:0}
 .account-auth,.account-profile{display:grid;gap:17px}.auth-brand{display:flex;align-items:center;gap:13px;min-width:0}.auth-brand p{margin-top:4px;overflow-wrap:anywhere}.auth-brand .brand-mark{flex-shrink:0}.auth-form{display:grid;gap:13px}.auth-form label{display:grid;gap:7px;font-size:.9rem;font-weight:700;color:var(--muted)}.auth-form input{width:100%;min-height:46px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--ink);padding:11px 13px;font-size:1rem}.auth-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}.auth-note,.account-hint{font-size:.82rem;line-height:1.6}.account-hint{margin-top:12px}.account-sync{border:1px solid var(--border);background:#fff5f8;border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.account-sync p{font-size:.83rem;line-height:1.45;color:var(--muted)}.account-sync button{white-space:nowrap}.account-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.account-stats .stat strong{font-size:clamp(1.1rem,3vw,1.7rem)}.account-profile .button-row{flex-wrap:wrap}
 @media(max-width:950px){.desktop-nav button{padding:9px 5px;font-size:.74rem}}@media(max-width:600px){.account-nav{font-size:.74rem;padding:8px 9px}.account-home{align-items:stretch;flex-direction:column}.account-home button{width:100%}.account-sync{align-items:flex-start;flex-direction:column}.account-profile .button-row>*{flex:1 1 100%}.account-stats .stat{padding:12px 9px}.account-stats .stat span{font-size:.72rem}.audio-controls{gap:3px}.audio-controls .icon-button{width:38px}.topbar-inner{gap:6px}}
+
+/* Admin reports: readable on desktop and phone, no private data cached. */
+.admin-toolbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.admin-toolbar h2{margin:3px 0;font-size:28px}
+.admin-search{display:flex;gap:8px;flex:1;min-width:230px}
+.admin-search input{flex:1;min-width:0}
+.admin-person{padding:18px 0;border-bottom:1px solid var(--border,#e5e7eb)}
+.admin-person-head,.admin-unit-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.admin-person-name{min-width:0;overflow-wrap:anywhere}
+.admin-person-name p,.admin-unit p{margin:5px 0}
+.admin-person-head button{flex-shrink:0}
+.admin-person-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.admin-person-metrics div{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:10px;background:var(--bg,#f6f7f8)}
+.admin-person-metrics strong{font-size:17px;overflow-wrap:anywhere}
+.admin-person-metrics span{font-size:12px}
+.admin-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px}
+.admin-detail{margin-bottom:18px;scroll-margin-top:90px;overflow-wrap:anywhere}
+.admin-detail-stats{margin:16px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.admin-detail-stats .stat strong{font-size:clamp(15px,2.2vw,24px)}
+.admin-units{margin-top:22px}.admin-unit-list{max-height:520px;overflow:auto}
+.admin-unit{padding:12px 0;border-bottom:1px solid var(--border,#e5e7eb)}
+.admin-unit .meter{margin-top:8px}.admin-unit-title span{white-space:nowrap}
+.admin-filter{display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+.admin-filter input{width:auto}
+@media(max-width:640px){.admin-detail-stats,.admin-person-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-toolbar{gap:10px}.admin-search{order:3;min-width:100%}.admin-unit-title{flex-wrap:wrap;gap:4px}}

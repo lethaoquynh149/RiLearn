@@ -1,4 +1,5 @@
 // Account and local-first synchronization. Public Supabase SDK, no service key.
+let riGoogleEnabled=RI_SUPABASE.google;
 let riClient=null,riAccount=null,riBase=freshProgress(),riRevision=0,riReplace=false;
 let riSyncTimer=null,riPollTimer=null,riPolling=false,riBusy=false,riAgain=false,riEpoch=0,riMode='signin',riReady=false,riRecovery=false;
 let riSyncMessage='Chế độ khách · lưu trên thiết bị này.',riConflictMessage='',riAuthBusy=false;
@@ -70,14 +71,14 @@ function setAccountUser(user){
   if(riAccount?.id===user?.id){riAccount=user;if(activeScreen==='account')renderAccount();return;}
   clearTimeout(riSyncTimer);clearInterval(riPollTimer);riEpoch++;riAgain=false;riConflictMessage='';
   if(riAccount)persistAccount();
-  riAccount=user||null;
+  riAccount=user||null;clearAdmin();
   if(!user){progress=readGuestProgress();riBase=freshProgress();riRevision=0;riReplace=false;setSyncMessage('Chế độ khách · lưu trên thiết bị này.');}
   else{
     const cached=readAccountCache(user.id);progress=cached.progress;riBase=cached.base;riRevision=cached.revision;riReplace=cached.replace;
     setSyncMessage('Đang tải tiến độ tài khoản…');
     // Import guest progress only by explicit user action. Prevent mixing users
     // on a shared tablet or computer.
-    syncAccount();
+    syncAccount();checkAdmin();
     riPollTimer=setInterval(pollAccountRevision,30000);
   }
   if(activeScreen==='quiz'||activeScreen==='flash'||activeScreen==='exercises')showScreen('home');
@@ -174,7 +175,7 @@ function renderAccount(){
   $('#authEmail').required=!riRecovery;
   $('#authSubmit').textContent=riRecovery?'Lưu mật khẩu mới':riMode==='signup'?'Đăng ký':riMode==='forgot'?'Gửi thư khôi phục':'Đăng nhập';
   $('#authSubmit').disabled=!riReady||riAuthBusy;
-  $('#googleLogin').hidden=riRecovery||!RI_SUPABASE.google;
+  $('#googleLogin').hidden=riRecovery||!riGoogleEnabled;
   $('#googleLogin').disabled=!riReady||riAuthBusy;
   $('#authModeSwitch').hidden=riRecovery;
   $('#authModeSwitch').textContent=riMode==='signup'||riMode==='forgot'?'Quay lại đăng nhập':'Chưa có tài khoản? Đăng ký';
@@ -234,7 +235,7 @@ function initAccount(){
   $('#authModeSwitch').onclick=()=>{setAuthMode(riMode==='signin'?'signup':'signin');accountNotice('');};
   $('#authForgot').onclick=()=>{setAuthMode('forgot');accountNotice('');};
   $('#googleLogin').onclick=async()=>{
-    if(!riClient||!RI_SUPABASE.google)return;
+    if(!riClient||!riGoogleEnabled)return;
     const {error}=await riClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:authRedirect()}});
     if(error)accountNotice('Google chưa đăng nhập được: '+error.message);
   };
@@ -257,8 +258,11 @@ function initAccount(){
     try{
       riClient=window.supabase.createClient(RI_SUPABASE.url,RI_SUPABASE.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',storageKey:'rilearn.auth.v2'}});
       riReady=true;renderAccount();accountNotice('');
+      // Detect provider availability without exposing any OAuth credentials.
+      fetch(RI_SUPABASE.url+'/auth/v1/settings',{headers:{apikey:RI_SUPABASE.key}}).then(r=>r.ok?r.json():null).then(s=>{if(s?.external){riGoogleEnabled=s.external.google===true;renderAccount();}}).catch(()=>{});
       riClient.auth.onAuthStateChange((event,session)=>{
         // Supabase calls this inside its auth lock: defer other Supabase calls.
+        if(event==='SIGNED_IN'&&session?.user&&activeScreen==='home'&&location.search.includes('code='))showScreen('account');
         if(event==='PASSWORD_RECOVERY'){riRecovery=true;showScreen('account');}
         setTimeout(()=>{setAccountUser(session?.user||null);if(riRecovery)renderAccount();},0);
       });
