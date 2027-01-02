@@ -1,1111 +1,134 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RiLearn - Học & Kiểm tra từ vựng tiếng Anh</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Quicksand -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Quicksand', 'sans-serif'],
-          },
-          colors: {
-            rosepink: {
-              50: '#fff1f5',
-              100: '#ffe4ec',
-              200: '#fecdd9',
-              300: '#fda4bc',
-              400: '#fb7196',
-              500: '#f43f74',
-              600: '#e11d5c',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <!-- Custom Styles -->
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff6f8">
+  <meta name="description" content="RiLearn – học từ vựng, kiểm tra phản xạ, ôn tập thông minh và đọc truyện tiếng Anh.">
+  <title>RiLearn — Học tiếng Anh mỗi ngày</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="text-rose-950 antialiased selection:bg-pink-200 selection:text-rose-900 overflow-x-hidden">
-
-  <!-- Decorative pastel background blobs -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-    <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-pink-300/30 blur-3xl float-bg"></div>
-    <div class="absolute top-1/2 -right-20 w-80 h-80 rounded-full bg-fuchsia-200/35 blur-3xl float-bg" style="animation-delay: 2s;"></div>
-    <div class="absolute -bottom-20 left-1/3 w-72 h-72 rounded-full bg-rose-200/40 blur-3xl float-bg" style="animation-delay: 4s;"></div>
-  </div>
-
-  <!-- Compact Header -->
-  <header class="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
-    <button onclick="navigate('homeScreen')" class="flex items-center gap-2.5 group focus:outline-none">
-      <div class="w-10 h-10 rounded-2xl btn-pink flex items-center justify-center text-white font-bold text-xl shadow-md">
-        R
-      </div>
-      <div class="text-left">
-        <div class="text-xl font-bold tracking-tight text-rose-600 group-hover:text-rose-500 transition">RiLearn</div>
-      </div>
-    </button>
-
-    <div class="flex items-center gap-2">
-      <!-- BGM Toggle -->
-      <button id="bgmToggleBtn" onclick="toggleBGM()" title="Bật/Tắt nhạc nền"
-        class="px-3 py-2 rounded-2xl bg-white/85 hover:bg-white border border-pink-200 text-rose-600 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
-        <span id="bgmIcon">🎵</span>
-        <span class="hidden sm:inline" id="bgmLabel">Nhạc: Tắt</span>
-      </button>
-
-      <!-- Sound / Voice Toggle -->
-      <button id="sfxToggleBtn" onclick="toggleSFX()" title="Bật/Tắt âm thanh"
-        class="px-3 py-2 rounded-2xl bg-white/85 hover:bg-white border border-pink-200 text-rose-600 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
-        <span id="sfxIcon">🔊</span>
-        <span class="hidden sm:inline" id="sfxLabel">Âm: Bật</span>
-      </button>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" data-go="home" aria-label="RiLearn — Trang chủ"><span class="brand-mark">R<span>.</span></span><span>RiLearn<small>English learning</small></span></button>
+    <nav class="desktop-nav" aria-label="Điều hướng">
+      <button data-go="home">Trang chủ</button><button data-go="study">Từ vựng</button><button data-go="quizSetup">Kiểm tra</button><button data-go="progress">Tiến độ</button>
+    </nav>
+    <div class="audio-controls">
+      <button class="icon-button" id="bgmToggleBtn" onclick="toggleBGM()" aria-pressed="false" title="Bật/tắt nhạc nền"><span id="bgmIcon">🎵</span><span class="audio-label" id="bgmLabel">Nhạc: Tắt</span></button>
+      <button class="icon-button" id="sfxToggleBtn" onclick="toggleSFX()" aria-pressed="true" title="Bật/tắt âm thanh"><span id="sfxIcon">🔊</span><span class="audio-label" id="sfxLabel">Âm: Bật</span></button>
     </div>
-  </header>
-
-  <!-- Main SPA Container -->
-  <main class="w-full max-w-4xl mx-auto px-4 py-4 pb-14">
-
-    <!-- ==================== 1. HOME SCREEN ==================== -->
-    <section id="homeScreen" class="pop-in">
-      <div class="text-center mb-8 mt-2 sm:mt-4">
-        <h1 class="text-4xl sm:text-5xl font-bold text-rose-600 tracking-tight">RiLearn</h1>
-        <p class="text-sm sm:text-base text-rose-700/85 mt-2.5 font-medium">
-          Luyện phản xạ nhanh và ghi nhớ từ vựng.
-        </p>
+  </div>
+</header>
+<main class="container" id="main">
+  <section id="homeScreen" class="screen">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">HỌC TIẾNG ANH MỖI NGÀY</p>
+        <h1>Mỗi ngày một chút,<br><em>tiến bộ thật nhiều.</em></h1>
+        <p>Học từ vựng theo Unit, luyện phản xạ và ôn lại những từ bạn chưa nhớ.</p>
+        <div class="button-row"><button class="primary" data-go="flash">Học Flashcard <span aria-hidden="true">→</span></button><button class="secondary" data-go="quizSetup">Kiểm tra ngay</button></div>
       </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-        <!-- Card 1: Quiz -->
-        <button onclick="navigate('quizSetupScreen')" class="home-card glass-card rounded-3xl p-6 text-left flex flex-col justify-between group focus:outline-none">
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-500 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
-              ⚡
-            </div>
-            <h2 class="text-xl font-bold text-rose-900 mb-1.5">Kiểm tra từ vựng</h2>
-            <p class="text-sm text-rose-700/80 leading-relaxed">
-              Đếm ngược 5s / câu, trắc nghiệm Anh-Việt / Việt-Anh.
-            </p>
-          </div>
-          <div class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-rose-500 group-hover:translate-x-1 transition">
-            <span>Bắt đầu ngay</span> <span>→</span>
-          </div>
-        </button>
-
-        <!-- Card 2: Study by Unit -->
-        <button onclick="openStudyScreen()" class="home-card glass-card rounded-3xl p-6 text-left flex flex-col justify-between group focus:outline-none">
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-pink-100 text-pink-500 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
-              📚
-            </div>
-            <h2 class="text-xl font-bold text-rose-900 mb-1.5">Học từ vựng theo Unit</h2>
-            <p class="text-sm text-rose-700/80 leading-relaxed">
-              Chọn Unit để học, có phát âm Anh-Anh / Anh-Mỹ, giải thích nghĩa và ví dụ.
-            </p>
-          </div>
-          <div class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-rose-500 group-hover:translate-x-1 transition">
-            <span>Mở danh sách từ</span> <span>→</span>
-          </div>
-        </button>
-
-        <!-- Card 3: Bilingual Stories -->
-        <button onclick="openStoriesScreen()" class="home-card glass-card rounded-3xl p-6 text-left flex flex-col justify-between group focus:outline-none">
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-fuchsia-100 text-fuchsia-500 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
-              📖
-            </div>
-            <h2 class="text-xl font-bold text-rose-900 mb-1.5">Đọc truyện song ngữ</h2>
-            <p class="text-sm text-rose-700/80 leading-relaxed">
-              Mỗi truyện được viết theo từ vựng của từng Unit, có nút nghe Anh-Anh / Anh-Mỹ.
-            </p>
-          </div>
-          <div class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-rose-500 group-hover:translate-x-1 transition">
-            <span>Đọc truyện</span> <span>→</span>
-          </div>
-        </button>
+      <div class="daily-panel">
+        <div class="daily-top"><span class="daily-icon" aria-hidden="true">✦</span><span>Hôm nay</span></div>
+        <div class="daily-number"><strong id="homeToday">0</strong><span>/ 20 từ</span></div>
+        <div class="meter"><span id="homeMeter"></span></div>
+        <p id="homeTodayText">Bắt đầu học để đạt mục tiêu hôm nay.</p>
+        <button class="text-link" data-go="progress">Xem tiến độ →</button>
       </div>
-    </section>
-
-    <!-- ==================== 2A. QUIZ SETUP SCREEN ==================== -->
-    <section id="quizSetupScreen" class="hidden glass-card rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto pop-in">
-      <div class="flex items-center justify-between mb-5">
-        <button onclick="navigate('homeScreen')" class="text-sm font-bold text-rose-500 hover:text-rose-700 flex items-center gap-1 transition">
-          ← Trang chủ
-        </button>
-        <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Kiểm tra từ vựng</span>
+    </div>
+    <div class="section-heading"><div><h2>Khám phá bài học</h2><p id="libraryMeta"></p></div></div>
+    <div class="module-grid">
+      <button class="module" data-go="study"><span class="module-icon rose">📚</span><h3>Từ vựng theo Unit</h3><p>Nghĩa, ví dụ song ngữ và phát âm Anh–Anh / Anh–Mỹ.</p><span class="module-link">Học từ vựng →</span></button>
+      <button class="module" data-go="flash"><span class="module-icon lilac">▤</span><h3>Flashcard</h3><p>Lật thẻ ghi nhớ và tự đánh giá mức độ thuộc từ.</p><span class="module-link">Luyện ghi nhớ →</span></button>
+      <button class="module" data-go="quizSetup"><span class="module-icon peach">⚡</span><h3>Kiểm tra phản xạ</h3><p>Trắc nghiệm nhanh Anh–Việt, Việt–Anh hoặc hỗn hợp.</p><span class="module-link">Làm bài kiểm tra →</span></button>
+      <button class="module" data-go="stories"><span class="module-icon lilac">📖</span><h3>Truyện song ngữ</h3><p>Đọc trong ngữ cảnh, chạm từ để nghe phát âm.</p><span class="module-link">Đọc truyện →</span></button>
+      <button class="module" data-go="review"><span class="module-icon rose">↻</span><h3>Ôn tập thông minh</h3><p><strong id="homeDue">0</strong> từ đến hạn; tập trung vào những từ chưa nhớ.</p><span class="module-link">Ôn tập ngay →</span></button>
+      <button class="module" data-go="progress"><span class="module-icon peach">▥</span><h3>Tiến độ học tập</h3><p>Theo dõi quá trình học và lịch sử kiểm tra của bạn.</p><span class="module-link">Xem thống kê →</span></button>
+    </div>
+  </section>
+  <section id="studyScreen" class="screen" hidden>
+    <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Học từ vựng</h1><p>Chọn Unit hoặc tìm một từ cần học.</p></div>
+    <div class="toolbar"><div id="studyTabs" class="tabs" aria-label="Chọn Unit"></div><input type="search" id="studySearch" placeholder="Tìm từ hoặc nghĩa tiếng Việt..." aria-label="Tìm từ vựng"></div>
+    <div id="studyCount" class="muted result-count" aria-live="polite"></div><div id="studyGrid" class="study-grid"></div>
+  </section>
+  <section id="flashScreen" class="screen narrow" hidden>
+    <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Flashcard</h1><p>Nhớ nghĩa trước khi lật thẻ, sau đó tự đánh giá.</p></div>
+    <div class="panel">
+      <div class="toolbar"><label>Unit <select id="flashUnit"></select></label><label>Chiều học <select id="flashDirection"><option value="en-vi">Anh → Việt</option><option value="vi-en">Việt → Anh</option></select></label><button class="secondary small" id="flashShuffle">Xáo trộn</button></div>
+      <div id="flashContent">
+        <div class="card-counter"><span id="flashCount"></span><span id="flashSession"></span></div>
+        <div class="meter"><span id="flashMeter"></span></div>
+        <button id="flashCard" class="flashcard" aria-label="Lật thẻ"><span id="flashPos" class="tag"></span><strong id="flashWord"></strong><span id="flashExample"></span><span class="flip-hint">⟳ Chạm để lật thẻ</span></button>
+        <div class="button-row center" id="flashAudio"><button class="secondary small" id="flashUK">🔊 UK</button><button class="secondary small" id="flashUS">🔊 US</button></div>
+        <div class="rating-row"><button class="secondary" id="flashAgain" disabled>Chưa nhớ</button><button class="primary" id="flashKnown" disabled>Đã nhớ</button></div>
+        <div class="pagination"><button class="text-link" id="flashPrev">← Trước</button><button class="text-link" id="flashNext">Bỏ qua →</button></div>
       </div>
-
-      <div class="text-center mb-6">
-        <h2 class="text-2xl sm:text-3xl font-bold text-rose-900">Cấu hình bài kiểm tra</h2>
-      </div>
-
-      <!-- Setting: Deck Selection -->
-      <div class="mb-5">
-        <label class="block text-sm font-bold text-rose-800 mb-2">1. Chọn các bộ từ vựng</label>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="deckSelector">
-          <!-- Tự động sinh ra bởi renderDeckSelector() -->
-        </div>
-      </div>
-
-      <!-- Mode Selection -->
-      <div class="mb-5">
-        <label class="block text-sm font-bold text-rose-800 mb-2">2. Chọn chế độ kiểm tra</label>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button type="button" data-mode="en-vi" class="mode-btn p-3.5 rounded-2xl border-2 text-center transition">
-            <div class="text-lg mb-1 flex items-center justify-center gap-1.5">
-              <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" />
-              <span>→</span>
-              <img src="https://flagcdn.com/w40/vn.png" alt="VN" class="flag-icon" />
-            </div>
-            <div class="font-bold text-sm text-rose-900">Anh → Việt</div>
-          </button>
-          <button type="button" data-mode="vi-en" class="mode-btn p-3.5 rounded-2xl border-2 text-center transition">
-            <div class="text-lg mb-1 flex items-center justify-center gap-1.5">
-              <img src="https://flagcdn.com/w40/vn.png" alt="VN" class="flag-icon" />
-              <span>→</span>
-              <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" />
-            </div>
-            <div class="font-bold text-sm text-rose-900">Việt → Anh</div>
-          </button>
-          <button type="button" data-mode="mixed" class="mode-btn p-3.5 rounded-2xl border-2 text-center transition">
-            <div class="text-lg mb-0.5">🔀</div>
-            <div class="font-bold text-sm text-rose-900">Hỗn hợp</div>
-          </button>
-        </div>
-      </div>
-
-      <!-- Question Count -->
-      <div class="mb-7">
-        <label class="block text-sm font-bold text-rose-800 mb-2">3. Số lượng câu hỏi</label>
-        <div class="grid grid-cols-3 gap-2.5">
-          <button type="button" data-count="50" class="count-btn p-3 rounded-2xl border-2 font-bold text-sm text-rose-900 transition">50 câu</button>
-          <button type="button" data-count="100" class="count-btn p-3 rounded-2xl border-2 font-bold text-sm text-rose-900 transition">100 câu</button>
-          <button type="button" data-count="all" class="count-btn p-3 rounded-2xl border-2 font-bold text-sm text-rose-900 transition">Tất cả</button>
-        </div>
-      </div>
-
-      <button onclick="startQuiz()" class="w-full py-4 rounded-2xl btn-pink text-white font-bold text-lg tracking-wide flex items-center justify-center gap-2">
-        <span>Bắt đầu kiểm tra</span> <span>✨</span>
-      </button>
-    </section>
-
-    <!-- ==================== 2B. QUIZ PLAYING SCREEN ==================== -->
-    <section id="quizScreen" class="hidden glass-card rounded-3xl p-5 sm:p-8 max-w-2xl mx-auto pop-in">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2">
-          <button onclick="navigate('quizSetupScreen')" class="px-2.5 py-1 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-rose-500 text-xs font-bold transition">
-            ← Thoát
-          </button>
-          <span class="px-3 py-1 rounded-full bg-pink-100 text-rose-700 text-xs sm:text-sm font-bold">
-            Câu <span id="qIndex">1</span> / <span id="qTotal">10</span>
-          </span>
-          <span id="qDirectionBadge" class="px-2.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-700 text-xs font-bold">
-            EN → VI
-          </span>
-        </div>
-
-        <div class="flex items-center gap-3 text-sm font-bold">
-          <span class="text-emerald-600 flex items-center gap-1">✅ <span id="scoreRight">0</span></span>
-          <span class="text-rose-500 flex items-center gap-1">❌ <span id="scoreWrong">0</span></span>
-        </div>
-      </div>
-
-      <!-- 5s Timer Bar -->
-      <div class="mb-6">
-        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-          <span class="text-rose-500">Thời gian còn lại</span>
-          <span id="timerNumber" class="text-rose-600 text-sm font-extrabold">5.0s</span>
-        </div>
-        <div class="w-full h-3 bg-pink-100 rounded-full overflow-hidden shadow-inner">
-          <div id="timerBar" class="h-full rounded-full bg-gradient-to-r from-pink-400 to-rose-500 transition-all duration-75 ease-linear" style="width: 100%;"></div>
-        </div>
-      </div>
-
-      <!-- Question Card -->
-      <div class="bg-gradient-to-br from-rose-50 to-pink-100/70 border border-pink-200/80 rounded-3xl p-6 sm:p-8 text-center mb-6">
-        <div class="text-xs font-bold uppercase tracking-wider text-rose-400 mb-2" id="qDeckTag">Unit 1</div>
-        <h2 id="questionWord" class="text-2xl sm:text-4xl font-bold text-rose-900 break-words leading-snug">...</h2>
-
-        <button id="replayAudioBtn" onclick="replayCurrentQuizAudio()"
-          class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-rose-600 text-sm font-bold shadow-sm transition active:scale-95">
-          <span>🔊</span> <span>Nghe phát âm</span>
-        </button>
-      </div>
-
-      <!-- Options -->
-      <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
-
-      <!-- Feedback -->
-      <div id="feedbackBanner" class="hidden rounded-2xl p-3 text-center text-sm sm:text-base font-bold transition-all"></div>
-    </section>
-
-    <!-- ==================== 2C. QUIZ RESULT SCREEN ==================== -->
-    <section id="resultScreen" class="hidden glass-card rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto pop-in">
-      <div class="text-center mb-6">
-        <div id="resultEmoji" class="text-5xl mb-2">🎉</div>
-        <h2 class="text-2xl sm:text-3xl font-bold text-rose-900">Hoàn thành bài kiểm tra!</h2>
-        <p id="resultMessage" class="text-rose-600 font-semibold mt-1"></p>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <div class="bg-white/90 border border-pink-200 rounded-2xl p-4 text-center">
-          <div class="text-xs font-bold text-rose-400">Chính xác</div>
-          <div id="resAccuracy" class="text-2xl font-extrabold text-rose-600 mt-1">0%</div>
-        </div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
-          <div class="text-xs font-bold text-emerald-600">Đúng</div>
-          <div id="resRight" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
-        </div>
-        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center">
-          <div class="text-xs font-bold text-rose-500">Sai</div>
-          <div id="resWrong" class="text-2xl font-extrabold text-rose-500 mt-1">0</div>
-        </div>
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
-          <div class="text-xs font-bold text-amber-600">Hết giờ</div>
-          <div id="resTimeout" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
-        </div>
-      </div>
-
-      <div class="flex flex-col sm:flex-row gap-3 mb-6">
-        <button id="retryWrongBtn" onclick="retryWrongWords()"
-          class="hidden flex-1 py-3.5 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-base transition border border-rose-200">
-          🔁 Làm lại các từ sai
-        </button>
-        <button onclick="startQuiz()"
-          class="flex-1 py-3.5 rounded-2xl btn-pink text-white font-bold text-base">
-          ✨ Chơi lại
-        </button>
-        <button onclick="navigate('homeScreen')"
-          class="flex-1 py-3.5 rounded-2xl bg-white hover:bg-pink-50 text-rose-600 font-bold text-base border border-pink-200 transition">
-          🏠 Về trang chủ
-        </button>
-      </div>
-
-      <div id="wrongListContainer" class="hidden">
-        <h3 class="text-base font-bold text-rose-900 mb-3 flex items-center gap-2">
-          <span>📝</span> Các từ cần ôn lại (<span id="wrongCountLabel">0</span>)
-        </h3>
-        <div id="wrongList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. STUDY BY UNIT SCREEN ==================== -->
-    <section id="studyScreen" class="hidden pop-in">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-        <div class="flex items-center gap-3">
-          <button onclick="navigate('homeScreen')" class="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-pink-200 text-rose-500 text-sm font-bold transition shadow-sm">
-            ← Trang chủ
-          </button>
-          <h2 class="text-xl sm:text-2xl font-bold text-rose-900">Học từ vựng theo Unit</h2>
-        </div>
-
-        <!-- Unit Tabs (tự động sinh ra bởi renderStudyUnitTabs()) -->
-        <div id="studyUnitTabs" class="inline-flex flex-wrap gap-1 bg-white/80 p-1 rounded-2xl border border-pink-200 shadow-sm self-start sm:self-auto"></div>
-      </div>
-
-      <!-- Search Box -->
-      <div class="mb-5 relative">
-        <input id="studySearchInput" type="text" oninput="renderStudyCards()"
-          placeholder="Tìm kiếm từ tiếng Anh hoặc nghĩa tiếng Việt..."
-          class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/90 border-2 border-pink-200 focus:border-rose-400 focus:outline-none text-rose-900 font-medium placeholder:text-rose-300 shadow-sm transition" />
-        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-rose-400">🔍</span>
-      </div>
-
-      <!-- Flashcard Grid -->
-      <div id="studyCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- ==================== 4. BILINGUAL STORIES SCREEN ==================== -->
-    <section id="storiesScreen" class="hidden pop-in">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-        <div class="flex items-center gap-3">
-          <button onclick="navigate('homeScreen')" class="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-pink-200 text-rose-500 text-sm font-bold transition shadow-sm">
-            ← Trang chủ
-          </button>
-          <h2 class="text-xl sm:text-2xl font-bold text-rose-900">Đọc truyện song ngữ</h2>
-        </div>
-
-        <!-- Default Accent Selector for Stories -->
-        <div class="inline-flex items-center gap-1.5 bg-white/80 p-1 rounded-2xl border border-pink-200 shadow-sm self-start sm:self-auto">
-          <span class="text-xs font-bold text-rose-400 pl-2">Giọng đọc:</span>
-          <button id="storyAccentUK" onclick="setStoryAccent('en-GB')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-            <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" /> <span>UK</span>
-          </button>
-          <button id="storyAccentUS" onclick="setStoryAccent('en-US')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-            <img src="https://flagcdn.com/w40/us.png" alt="US" class="flag-icon" /> <span>US</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Story Selection Tabs (tự động sinh ra bởi renderStoryTabs()) -->
-      <div id="storyTabsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
-
-      <!-- Display Mode Toggle -->
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-        <div class="text-xs text-rose-600 font-semibold">
-          💡 Chạm vào các <span class="vocab-hl">từ màu hồng</span> để nghe phát âm nhanh.
-        </div>
-        <div class="inline-flex bg-white/80 p-1 rounded-2xl border border-pink-200 shadow-sm">
-          <button id="storyModeBi" onclick="setStoryMode('bilingual')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">
-            Song ngữ (Anh - Việt)
-          </button>
-          <button id="storyModeEn" onclick="setStoryMode('en')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">
-            Chỉ tiếng Anh
-          </button>
-        </div>
-      </div>
-
-      <!-- Story Paragraphs Container -->
-      <div id="storyContent" class="space-y-4"></div>
-    </section>
-
-  </main>
-
-  <!-- Load Vocabulary & Stories Data (thêm unit3.js, unit4.js... ở đây) -->
-  <script src="data/unit1.js"></script>
-  <script src="data/unit2.js"></script>
-  <script src="data/index.js"></script>
-
-  <script>
-    // ==================== GLOBAL STATE ====================
-    let selectedDecks = (UNITS_LIST[0] ? [UNITS_LIST[0].id] : []);
-    let selectedMode = "en-vi";
-    let selectedCount = "50";
-
-    let questions = [];
-    let currentIndex = 0;
-    let rightCount = 0;
-    let wrongCount = 0;
-    let timeoutCount = 0;
-    let wrongItems = [];
-    let currentDirection = "en-vi";
-    let isAnswered = false;
-
-    const QUESTION_TIME_MS = 5000;
-    let timeRemaining = QUESTION_TIME_MS;
-    let timerInterval = null;
-    let lastTickSecond = 5;
-    let nextQuestionTimeout = null;
-
-    // Study State
-    let studyUnit = (UNITS_LIST[0] && UNITS_LIST[0].id) || "unit1";
-
-    // Story State
-    let activeStoryKey = (UNITS_LIST.find(u => u.story) || {}).id || "unit1";
-    let storyMode = "bilingual";
-    let storyAccent = "en-GB";
-
-    // Audio State
-    let bgmEnabled = false;
-    let sfxEnabled = true;
-    let audioCtx = null;
-    let bgmInterval = null;
-    let bgmStep = 0;
-
-    // ==================== NAVIGATION ====================
-    const ALL_SCREENS = ["homeScreen", "quizSetupScreen", "quizScreen", "resultScreen", "studyScreen", "storiesScreen"];
-
-    function navigate(screenId) {
-      clearQuizTimers();
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      ALL_SCREENS.forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-      });
-      document.getElementById(screenId).classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function openStudyScreen() {
-      navigate("studyScreen");
-      setStudyUnit(studyUnit);
-    }
-
-    function openStoriesScreen() {
-      navigate("storiesScreen");
-      updateStoryControlsUI();
-      renderStory();
-    }
-
-    // ==================== AUDIO ENGINE (Web Audio API) ====================
-    function ensureAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
-      }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    }
-
-    const MELODY_NOTES = [
-      523.25, 659.25, 783.99, 659.25,
-      587.33, 698.46, 880.00, 698.46,
-      493.88, 587.33, 783.99, 587.33,
-      523.25, 659.25, 783.99, 1046.50
-    ];
-
-    function playBgmNote() {
-      if (!bgmEnabled || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      const freq = MELODY_NOTES[bgmStep % MELODY_NOTES.length];
-      bgmStep++;
-
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.032, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.6);
-    }
-
-    function toggleBGM() {
-      ensureAudioContext();
-      bgmEnabled = !bgmEnabled;
-      const icon = document.getElementById("bgmIcon");
-      const label = document.getElementById("bgmLabel");
-      const btn = document.getElementById("bgmToggleBtn");
-
-      if (bgmEnabled) {
-        icon.textContent = "🎶";
-        label.textContent = "Nhạc: Bật";
-        btn.classList.add("bg-pink-100", "border-pink-400");
-        if (!bgmInterval) {
-          playBgmNote();
-          bgmInterval = setInterval(playBgmNote, 480);
-        }
-      } else {
-        icon.textContent = "🎵";
-        label.textContent = "Nhạc: Tắt";
-        btn.classList.remove("bg-pink-100", "border-pink-400");
-        if (bgmInterval) {
-          clearInterval(bgmInterval);
-          bgmInterval = null;
-        }
-      }
-    }
-
-    function toggleSFX() {
-      sfxEnabled = !sfxEnabled;
-      const icon = document.getElementById("sfxIcon");
-      const label = document.getElementById("sfxLabel");
-      if (sfxEnabled) {
-        icon.textContent = "🔊";
-        label.textContent = "Âm: Bật";
-      } else {
-        icon.textContent = "🔇";
-        label.textContent = "Âm: Tắt";
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      }
-    }
-
-    function playSFX(type) {
-      if (!sfxEnabled) return;
-      ensureAudioContext();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      if (type === "correct") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.08);
-        osc.frequency.setValueAtTime(783.99, now + 0.16);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        osc.start(now);
-        osc.stop(now + 0.36);
-      } else if (type === "wrong") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.linearRampToValueAtTime(160, now + 0.25);
-        gain.gain.setValueAtTime(0.045, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        osc.start(now);
-        osc.stop(now + 0.3);
-      } else if (type === "tick") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, now);
-        gain.gain.setValueAtTime(0.025, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        osc.start(now);
-        osc.stop(now + 0.06);
-      }
-    }
-
-    // ==================== SPEECH SYNTHESIS (UK / US) ====================
-    function speakText(text, lang = "en-US") {
-      if (!sfxEnabled || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = lang;
-        utter.rate = 0.92;
-        utter.pitch = 1.02;
-
-        const voices = window.speechSynthesis.getVoices();
-        let matched = voices.find(v => v.lang === lang);
-        if (!matched) {
-          const prefix = lang.split("-")[0];
-          matched = voices.find(v => v.lang.startsWith(lang)) || voices.find(v => v.lang.startsWith(prefix));
-        }
-        if (matched) utter.voice = matched;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        console.warn("Speech error:", e);
-      }
-    }
-
-    function replayCurrentQuizAudio() {
-      const q = questions[currentIndex];
-      if (!q) return;
-      speakText(q.en, "en-US");
-    }
-
-    // ==================== DYNAMIC UNIT RENDERING ====================
-    function renderDeckSelector() {
-      const container = document.getElementById("deckSelector");
-      const unitBtns = UNITS_LIST.map(u => `
-        <button type="button" data-deck="${u.id}" class="deck-btn p-3 rounded-2xl border-2 text-left transition">
-          <div class="font-bold text-sm text-rose-900">${u.name}</div>
-          <div class="text-xs text-rose-500 font-semibold">${u.words.length} từ</div>
-        </button>
-      `).join("");
-
-      container.innerHTML = unitBtns;
-
-      container.querySelectorAll(".deck-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const deckId = btn.getAttribute("data-deck");
-          if (selectedDecks.includes(deckId)) {
-            if (selectedDecks.length > 1) {
-              selectedDecks = selectedDecks.filter(id => id !== deckId);
-            }
-          } else {
-            selectedDecks.push(deckId);
-          }
-          updateDeckStyles();
-        });
-      });
-      updateDeckStyles();
-    }
-
-    function updateDeckStyles() {
-      document.querySelectorAll(".deck-btn").forEach(btn => {
-        const isActive = selectedDecks.includes(btn.getAttribute("data-deck"));
-        if (isActive) {
-          btn.classList.add("border-rose-400", "bg-pink-100", "shadow-sm");
-          btn.classList.remove("border-pink-200/70", "bg-white/75");
-        } else {
-          btn.classList.remove("border-rose-400", "bg-pink-100", "shadow-sm");
-          btn.classList.add("border-pink-200/70", "bg-white/75");
-        }
-      });
-    }
-
-    function renderStudyUnitTabs() {
-      const container = document.getElementById("studyUnitTabs");
-      container.innerHTML = UNITS_LIST.map(u => `
-        <button id="studyTab-${u.id}" onclick="setStudyUnit('${u.id}')" class="px-4 py-1.5 rounded-xl text-sm font-bold transition">
-          ${u.name}
-        </button>
-      `).join("");
-    }
-
-    function renderStoryTabs() {
-      const container = document.getElementById("storyTabsContainer");
-      const unitsWithStory = UNITS_LIST.filter(u => u.story);
-      container.innerHTML = unitsWithStory.map(u => `
-        <button id="storyTab-${u.id}" onclick="setStory('${u.id}')" class="p-3.5 rounded-2xl border-2 text-left font-bold transition">
-          <div class="text-xs uppercase tracking-wider opacity-75">Truyện ${u.name}</div>
-          <div class="text-base">${u.story.title}</div>
-        </button>
-      `).join("");
-    }
-
-    // ==================== QUIZ LOGIC ====================
-    function updateOptionStyles(selector, attr, activeValue) {
-      document.querySelectorAll(selector).forEach(btn => {
-        const isActive = btn.getAttribute(attr) === activeValue;
-        if (isActive) {
-          btn.classList.add("border-rose-400", "bg-pink-100", "shadow-sm");
-          btn.classList.remove("border-pink-200/70", "bg-white/75");
-        } else {
-          btn.classList.remove("border-rose-400", "bg-pink-100", "shadow-sm");
-          btn.classList.add("border-pink-200/70", "bg-white/75");
-        }
-      });
-    }
-
-    document.querySelectorAll(".mode-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        selectedMode = btn.getAttribute("data-mode");
-        updateOptionStyles(".mode-btn", "data-mode", selectedMode);
-      });
-    });
-
-    document.querySelectorAll(".count-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        selectedCount = btn.getAttribute("data-count");
-        updateOptionStyles(".count-btn", "data-count", selectedCount);
-      });
-    });
-
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    function clearQuizTimers() {
-      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-      if (nextQuestionTimeout) { clearTimeout(nextQuestionTimeout); nextQuestionTimeout = null; }
-    }
-
-    function startQuiz(customList = null) {
-      ensureAudioContext();
-
-      let pool = customList
-        ? customList
-        : VOCAB_DATA.filter(w => selectedDecks.includes(w.deck));
-
-      pool = shuffle(pool);
-      if (!customList && selectedCount !== "all") {
-        const n = parseInt(selectedCount, 10);
-        pool = pool.slice(0, Math.min(n, pool.length));
-      }
-
-      questions = pool;
-      currentIndex = 0;
-      rightCount = 0;
-      wrongCount = 0;
-      timeoutCount = 0;
-      wrongItems = [];
-
-      document.getElementById("scoreRight").textContent = "0";
-      document.getElementById("scoreWrong").textContent = "0";
-      document.getElementById("qTotal").textContent = questions.length;
-
-      navigate("quizScreen");
-      renderQuizQuestion();
-    }
-
-    function retryWrongWords() {
-      if (wrongItems.length === 0) return;
-      startQuiz(wrongItems);
-    }
-
-    function renderQuizQuestion() {
-      clearQuizTimers();
-      isAnswered = false;
-
-      const q = questions[currentIndex];
-      document.getElementById("qIndex").textContent = currentIndex + 1;
-      document.getElementById("qDeckTag").textContent = q.deckName;
-
-      currentDirection = selectedMode === "mixed"
-        ? (Math.random() < 0.5 ? "en-vi" : "vi-en")
-        : selectedMode;
-
-      const dirBadge = document.getElementById("qDirectionBadge");
-      const qWordEl = document.getElementById("questionWord");
-      const replayBtn = document.getElementById("replayAudioBtn");
-
-      if (currentDirection === "en-vi") {
-        dirBadge.textContent = "EN → VI";
-        qWordEl.textContent = q.en;
-        replayBtn.classList.remove("hidden");
-        speakText(q.en, "en-US");
-      } else {
-        dirBadge.textContent = "VI → EN";
-        qWordEl.textContent = q.vi;
-        replayBtn.classList.add("hidden");
-      }
-
-      const otherWords = shuffle(VOCAB_DATA.filter(w => w.en !== q.en)).slice(0, 3);
-      const choices = shuffle([q, ...otherWords]);
-
-      const grid = document.getElementById("optionsGrid");
-      grid.innerHTML = "";
-      choices.forEach((item, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "option-btn w-full p-4 rounded-2xl border-2 border-pink-200 bg-white/90 text-rose-900 font-bold text-sm sm:text-base text-left shadow-sm flex items-center gap-3";
-        btn.dataset.en = item.en;
-
-        const letter = ["A", "B", "C", "D"][idx];
-        const label = currentDirection === "en-vi" ? item.vi : item.en;
-
-        btn.innerHTML = `
-          <span class="w-7 h-7 shrink-0 rounded-xl bg-pink-100 text-rose-600 font-extrabold text-xs flex items-center justify-center">${letter}</span>
-          <span class="break-words leading-snug">${label}</span>
-        `;
-        btn.addEventListener("click", () => handleQuizAnswer(item, btn));
-        grid.appendChild(btn);
-      });
-
-      const fb = document.getElementById("feedbackBanner");
-      fb.classList.add("hidden");
-      fb.textContent = "";
-
-      startQuizTimer();
-    }
-
-    function startQuizTimer() {
-      timeRemaining = QUESTION_TIME_MS;
-      lastTickSecond = 5;
-      updateQuizTimerUI();
-
-      timerInterval = setInterval(() => {
-        timeRemaining -= 50;
-        if (timeRemaining <= 0) {
-          timeRemaining = 0;
-          updateQuizTimerUI();
-          clearInterval(timerInterval);
-          timerInterval = null;
-          if (!isAnswered) handleQuizTimeout();
-          return;
-        }
-        const currentSec = Math.ceil(timeRemaining / 1000);
-        if (currentSec <= 2 && currentSec < lastTickSecond) playSFX("tick");
-        lastTickSecond = currentSec;
-        updateQuizTimerUI();
-      }, 50);
-    }
-
-    function updateQuizTimerUI() {
-      const pct = (timeRemaining / QUESTION_TIME_MS) * 100;
-      const bar = document.getElementById("timerBar");
-      const num = document.getElementById("timerNumber");
-      bar.style.width = `${pct}%`;
-      num.textContent = `${(timeRemaining / 1000).toFixed(1)}s`;
-
-      if (timeRemaining <= 2000) {
-        bar.className = "h-full rounded-full bg-gradient-to-r from-rose-500 to-red-500 transition-all duration-75 ease-linear";
-        num.className = "text-red-500 text-sm font-extrabold";
-      } else {
-        bar.className = "h-full rounded-full bg-gradient-to-r from-pink-400 to-rose-500 transition-all duration-75 ease-linear";
-        num.className = "text-rose-600 text-sm font-extrabold";
-      }
-    }
-
-    function lockOptionsAndHighlight(correctEn, chosenBtn = null, isCorrect = false) {
-      document.querySelectorAll(".option-btn").forEach(btn => {
-        btn.disabled = true;
-        if (btn.dataset.en === correctEn) {
-          btn.classList.remove("border-pink-200", "bg-white/90", "text-rose-900");
-          btn.classList.add("border-emerald-400", "bg-emerald-50", "text-emerald-800");
-        } else if (chosenBtn && btn === chosenBtn && !isCorrect) {
-          btn.classList.remove("border-pink-200", "bg-white/90", "text-rose-900");
-          btn.classList.add("border-rose-400", "bg-rose-100", "text-rose-700");
-        } else {
-          btn.classList.add("opacity-60");
-        }
-      });
-    }
-
-    function handleQuizAnswer(selectedItem, btn) {
-      if (isAnswered) return;
-      isAnswered = true;
-      clearQuizTimers();
-
-      const q = questions[currentIndex];
-      const isCorrect = selectedItem.en === q.en;
-      const fb = document.getElementById("feedbackBanner");
-
-      lockOptionsAndHighlight(q.en, btn, isCorrect);
-      if (currentDirection === "vi-en") speakText(q.en, "en-US");
-
-      if (isCorrect) {
-        rightCount++;
-        document.getElementById("scoreRight").textContent = rightCount;
-        playSFX("correct");
-        fb.className = "rounded-2xl p-3 text-center text-sm sm:text-base font-bold bg-emerald-100 text-emerald-700 border border-emerald-200";
-        fb.textContent = `🎉 Chính xác! ${q.en} = ${q.vi}`;
-      } else {
-        wrongCount++;
-        wrongItems.push(q);
-        document.getElementById("scoreWrong").textContent = wrongCount;
-        playSFX("wrong");
-        fb.className = "rounded-2xl p-3 text-center text-sm sm:text-base font-bold bg-rose-100 text-rose-700 border border-rose-200";
-        fb.textContent = `❌ Chưa đúng! Đáp án: ${q.en} = ${q.vi}`;
-      }
-      scheduleNextQuestion();
-    }
-
-    function handleQuizTimeout() {
-      isAnswered = true;
-      const q = questions[currentIndex];
-      timeoutCount++;
-      wrongCount++;
-      wrongItems.push(q);
-      document.getElementById("scoreWrong").textContent = wrongCount;
-
-      lockOptionsAndHighlight(q.en);
-      playSFX("wrong");
-      if (currentDirection === "vi-en") speakText(q.en, "en-US");
-
-      const fb = document.getElementById("feedbackBanner");
-      fb.className = "rounded-2xl p-3 text-center text-sm sm:text-base font-bold bg-amber-100 text-amber-800 border border-amber-200";
-      fb.textContent = `⏰ Hết giờ! Đáp án: ${q.en} = ${q.vi}`;
-
-      scheduleNextQuestion();
-    }
-
-    function scheduleNextQuestion() {
-      nextQuestionTimeout = setTimeout(() => {
-        currentIndex++;
-        if (currentIndex < questions.length) {
-          renderQuizQuestion();
-        } else {
-          showQuizResults();
-        }
-      }, 1250);
-    }
-
-    function showQuizResults() {
-      navigate("resultScreen");
-      const total = questions.length;
-      const acc = total > 0 ? Math.round((rightCount / total) * 100) : 0;
-
-      document.getElementById("resAccuracy").textContent = `${acc}%`;
-      document.getElementById("resRight").textContent = rightCount;
-      document.getElementById("resWrong").textContent = wrongCount - timeoutCount;
-      document.getElementById("resTimeout").textContent = timeoutCount;
-
-      const emoji = document.getElementById("resultEmoji");
-      const msg = document.getElementById("resultMessage");
-      if (acc >= 90) {
-        emoji.textContent = "👑";
-        msg.textContent = "Xuất sắc! Bạn đã thuộc gần như toàn bộ từ vựng!";
-      } else if (acc >= 70) {
-        emoji.textContent = "🎉";
-        msg.textContent = "Làm tốt lắm! Ôn thêm vài từ sai là hoàn hảo!";
-      } else {
-        emoji.textContent = "💪";
-        msg.textContent = "Cố gắng thêm chút nữa nhé! Làm lại các từ sai để nhớ lâu hơn!";
-      }
-
-      const retryBtn = document.getElementById("retryWrongBtn");
-      const wrongContainer = document.getElementById("wrongListContainer");
-      const wrongList = document.getElementById("wrongList");
-
-      if (wrongItems.length > 0) {
-        retryBtn.classList.remove("hidden");
-        wrongContainer.classList.remove("hidden");
-        document.getElementById("wrongCountLabel").textContent = wrongItems.length;
-        wrongList.innerHTML = "";
-
-        wrongItems.forEach(item => {
-          const row = document.createElement("div");
-          row.className = "flex items-center justify-between gap-3 bg-white/90 border border-pink-200 rounded-2xl p-3";
-          row.innerHTML = `
-            <div>
-              <div class="font-bold text-rose-900">${item.en}</div>
-              <div class="text-sm text-rose-500 font-medium">${item.vi}</div>
-            </div>
-            <button type="button" class="shrink-0 w-9 h-9 rounded-xl bg-pink-100 hover:bg-pink-200 text-rose-600 flex items-center justify-center transition" title="Nghe phát âm">
-              🔊
-            </button>
-          `;
-          row.querySelector("button").addEventListener("click", () => speakText(item.en, "en-US"));
-          wrongList.appendChild(row);
-        });
-      } else {
-        retryBtn.classList.add("hidden");
-        wrongContainer.classList.add("hidden");
-      }
-    }
-
-    // ==================== 3. STUDY BY UNIT LOGIC ====================
-    function setStudyUnit(unit) {
-      studyUnit = unit;
-      UNITS_LIST.forEach(u => {
-        const btn = document.getElementById(`studyTab-${u.id}`);
-        if (!btn) return;
-        if (u.id === unit) {
-          btn.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition bg-rose-500 text-white shadow-sm";
-        } else {
-          btn.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition text-rose-600 hover:bg-pink-50";
-        }
-      });
-      renderStudyCards();
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-    }
-
-    function renderStudyCards() {
-      const keyword = (document.getElementById("studySearchInput").value || "").trim().toLowerCase();
-      const grid = document.getElementById("studyCardsGrid");
-
-      const filtered = VOCAB_DATA.filter(item => {
-        const itemUnit = item.unit || item.deck;
-        if (itemUnit !== studyUnit) return false;
-        if (!keyword) return true;
-        return item.en.toLowerCase().includes(keyword) || item.vi.toLowerCase().includes(keyword);
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full glass-card rounded-3xl p-8 text-center text-rose-500 font-semibold">
-            Không tìm thấy từ vựng phù hợp với "${escapeHtml(keyword)}".
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(item => `
-        <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center flex-wrap gap-2">
-                  <h3 class="text-xl font-bold text-rose-900">${item.en}</h3>
-                  ${item.pos ? `<span class="px-2 py-0.5 rounded-lg bg-pink-100 text-rose-600 text-xs font-bold">${item.pos}</span>` : ""}
-                </div>
-                <div class="text-base font-bold text-rose-600 mt-1">${item.vi}</div>
-                ${item.note ? `<div class="text-xs text-rose-400 font-semibold mt-0.5">💡 ${item.note}</div>` : ""}
-              </div>
-            </div>
-
-            <!-- UK / US Audio Buttons -->
-            <div class="flex items-center gap-2 mt-3">
-              <button type="button" onclick="speakText('${escapeHtml(item.en)}', 'en-GB')"
-                class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-50 border border-pink-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
-                <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" /> <span>UK</span>
-              </button>
-              <button type="button" onclick="speakText('${escapeHtml(item.en)}', 'en-US')"
-                class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-50 border border-pink-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
-                <img src="https://flagcdn.com/w40/us.png" alt="US" class="flag-icon" /> <span>US</span>
-              </button>
-            </div>
-          </div>
-
-          ${item.exEn ? `
-          <!-- Example Box -->
-          <div class="bg-rose-50/90 border border-pink-200/70 rounded-2xl p-3.5 mt-1">
-            <div class="flex items-start justify-between gap-2">
-              <p class="text-sm font-bold text-rose-900 leading-snug">${item.exEn}</p>
-              <button type="button" onclick="speakText('${escapeHtml(item.exEn)}', 'en-US')"
-                title="Nghe câu ví dụ"
-                class="shrink-0 w-7 h-7 rounded-lg bg-white hover:bg-pink-100 border border-pink-200 text-rose-600 flex items-center justify-center text-xs transition active:scale-95">
-                🔊
-              </button>
-            </div>
-            <p class="text-xs text-rose-600 font-medium mt-1">${item.exVi || ""}</p>
-          </div>
-          ` : ""}
-        </article>
-      `).join("");
-    }
-
-    // ==================== 4. BILINGUAL STORIES LOGIC ====================
-    function setStory(key) {
-      activeStoryKey = key;
-      updateStoryControlsUI();
-      renderStory();
-    }
-
-    function setStoryMode(mode) {
-      storyMode = mode;
-      updateStoryControlsUI();
-      renderStory();
-    }
-
-    function setStoryAccent(accent) {
-      storyAccent = accent;
-      updateStoryControlsUI();
-    }
-
-    function updateStoryControlsUI() {
-      const mBi = document.getElementById("storyModeBi");
-      const mEn = document.getElementById("storyModeEn");
-      const aUK = document.getElementById("storyAccentUK");
-      const aUS = document.getElementById("storyAccentUS");
-
-      const activeTab = "p-3.5 rounded-2xl border-2 border-rose-400 bg-pink-100 text-rose-900 text-left font-bold transition shadow-sm";
-      const idleTab = "p-3.5 rounded-2xl border-2 border-pink-200 bg-white/80 text-rose-600 hover:bg-pink-50 text-left font-bold transition";
-
-      UNITS_LIST.filter(u => u.story).forEach(u => {
-        const btn = document.getElementById(`storyTab-${u.id}`);
-        if (btn) btn.className = activeStoryKey === u.id ? activeTab : idleTab;
-      });
-
-      const activePill = "px-3 py-1.5 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
-      const idlePill = "px-3 py-1.5 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50";
-      mBi.className = storyMode === "bilingual" ? activePill : idlePill;
-      mEn.className = storyMode === "en" ? activePill : idlePill;
-
-      const activeAcc = "px-3 py-1 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm flex items-center gap-1.5";
-      const idleAcc = "px-3 py-1 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50 flex items-center gap-1.5";
-      aUK.className = storyAccent === "en-GB" ? activeAcc : idleAcc;
-      aUS.className = storyAccent === "en-US" ? activeAcc : idleAcc;
-    }
-
-    function highlightStoryWords(text, highlights) {
-      if (!highlights || highlights.length === 0) return text;
-      const sorted = [...highlights].sort((a, b) => b.length - a.length);
-      const escaped = sorted.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-      const regex = new RegExp(`\\b(${escaped.join("|")})\\b`, "gi");
-      return text.replace(regex, match => `<span class="vocab-hl" onclick="speakText('${escapeHtml(match)}', storyAccent)">${match}</span>`);
-    }
-
-    function renderStory() {
-      const story = STORIES_DATA[activeStoryKey];
-      const container = document.getElementById("storyContent");
-      if (!story) return;
-
-      container.innerHTML = story.paragraphs.map((p, idx) => `
-        <article class="glass-card rounded-3xl p-5 sm:p-6">
-          <div class="flex items-start justify-between gap-3 mb-2">
-            <span class="px-2.5 py-0.5 rounded-lg bg-pink-100 text-rose-600 text-xs font-bold">Đoạn ${idx + 1}</span>
-            <button type="button" onclick="speakText('${escapeHtml(p.en)}', storyAccent)"
-              class="shrink-0 px-3 py-1 rounded-xl bg-white hover:bg-pink-50 border border-pink-200 text-rose-600 text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
-              <span>🔊</span> <span>Nghe đoạn này</span>
-            </button>
-          </div>
-          <p class="text-base sm:text-lg font-medium text-rose-950 leading-relaxed">
-            ${highlightStoryWords(p.en, story.highlights)}
-          </p>
-          ${storyMode === "bilingual" ? `
-            <div class="mt-3 pt-3 border-t border-pink-200/70">
-              <p class="text-sm sm:text-base text-rose-700/90 leading-relaxed">${p.vi}</p>
-            </div>
-          ` : ""}
-        </article>
-      `).join("");
-    }
-
-    // ==================== BOOTSTRAP ====================
-    window.addEventListener("load", () => {
-      renderDeckSelector();
-      renderStudyUnitTabs();
-      renderStoryTabs();
-      updateOptionStyles(".mode-btn", "data-mode", selectedMode);
-      updateOptionStyles(".count-btn", "data-count", selectedCount);
-    });
-  </script>
+      <div id="flashDone" class="empty" hidden><h2>Hoàn thành lượt học!</h2><p id="flashDoneSummary"></p><button class="primary" id="flashRestart">Học lại</button> <button class="secondary" data-go="review">Ôn tập</button></div>
+    </div>
+  </section>
+  <section id="quizSetupScreen" class="screen narrow" hidden>
+    <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Kiểm tra từ vựng</h1><p>Chọn bài kiểm tra theo cách học của bạn.</p></div>
+    <div class="panel setup">
+      <fieldset><legend>1. Chọn bộ từ vựng</legend><div id="quizUnits" class="choice-grid"></div></fieldset>
+      <fieldset><legend>2. Chiều kiểm tra</legend><div class="choice-grid" id="quizDirections"><button class="choice" data-value="en-vi">Anh → Việt</button><button class="choice" data-value="vi-en">Việt → Anh</button><button class="choice" data-value="mixed">Hỗn hợp</button></div></fieldset>
+      <fieldset><legend>3. Số câu</legend><div class="choice-grid" id="quizCounts"><button class="choice" data-value="10">10 câu</button><button class="choice" data-value="20">20 câu</button><button class="choice" data-value="50">50 câu</button><button class="choice" data-value="100">100 câu</button><button class="choice" data-value="all">Tất cả</button></div></fieldset>
+      <fieldset><legend>4. Thời gian cho mỗi câu</legend><div class="choice-grid" id="quizTimes"><button class="choice" data-value="5">5 giây</button><button class="choice" data-value="10">10 giây</button><button class="choice" data-value="0">Không giới hạn</button></div></fieldset>
+      <p id="quizAvailable" class="muted"></p><button id="startQuiz" class="primary full">Bắt đầu kiểm tra →</button>
+    </div>
+  </section>
+  <section id="quizScreen" class="screen narrow" hidden>
+    <div class="quiz-header"><button class="back" id="quitQuiz">← Thoát</button><span id="quizCounter"></span><span class="score">✓ <b id="rightScore">0</b> · ✕ <b id="wrongScore">0</b></span></div>
+    <div class="panel">
+      <div class="card-counter"><span id="quizTimerLabel">Thời gian còn lại</span><strong id="quizTimer"></strong></div><div class="meter"><span id="quizTimerBar"></span></div>
+      <div class="question-card"><span class="tag" id="quizDirection"></span><p id="quizDeck" class="muted"></p><h1 id="quizWord"></h1><button class="secondary small" id="quizSpeak">🔊 Nghe phát âm</button></div>
+      <div id="quizOptions" class="answer-grid"></div>
+      <div id="quizFeedback" class="feedback" role="status" hidden></div><button id="quizNext" class="primary full" hidden>Tiếp theo →</button>
+      <p class="muted keyboard-hint">Phím 1–4 hoặc A–D để chọn đáp án · Enter để tiếp tục</p>
+    </div>
+  </section>
+  <section id="resultScreen" class="screen narrow" hidden>
+    <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Hoàn thành bài kiểm tra!</h1><p id="resultMessage"></p></div>
+    <div class="panel">
+      <div class="stats-grid"><div class="stat"><span>Chính xác</span><strong id="resAccuracy"></strong></div><div class="stat good"><span>Đúng</span><strong id="resRight"></strong></div><div class="stat bad"><span>Sai</span><strong id="resWrong"></strong></div><div class="stat warm"><span>Hết giờ</span><strong id="resTimeout"></strong></div></div>
+      <div class="button-row result-actions"><button class="primary" id="retryWrong">Ôn lại từ sai</button><button class="secondary" id="retryQuiz">Chơi lại</button><button class="secondary" data-go="quizSetup">Bài mới</button></div>
+      <h2 class="subheading" id="wrongTitle"></h2><div id="wrongList" class="list"></div>
+    </div>
+  </section>
+  <section id="storiesScreen" class="screen" hidden>
+    <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Truyện song ngữ</h1><p>Đọc tiếng Anh trong ngữ cảnh và chạm từ được tô màu để nghe.</p></div>
+    <div class="toolbar"><div id="storyTabs" class="tabs"></div><label>Hiển thị <select id="storyMode"><option value="bi">Anh – Việt</option><option value="en">Chỉ tiếng Anh</option></select></label><label>Giọng đọc <select id="storyAccent"><option value="en-GB">UK</option><option value="en-US">US</option></select></label></div>
+    <div id="storyContent" class="story-content"></div>
+  </section>
+  <section id="reviewScreen" class="screen narrow" hidden>
+    <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Ôn tập thông minh</h1><p>Lịch ôn đơn giản: 1, 3, 7, 14 và 30 ngày khi nhớ đúng; từ sai cần ôn ngay.</p></div>
+    <div class="panel">
+      <div class="review-summary"><div><span class="muted">Đến hạn ôn</span><strong id="reviewDue"></strong></div><div><span class="muted">Từ cần củng cố</span><strong id="reviewWeak"></strong></div></div>
+      <div class="button-row"><button class="primary" id="reviewFlash">Ôn bằng Flashcard</button><button class="secondary" id="reviewQuiz">Kiểm tra từ đến hạn</button><button class="secondary" id="weakQuiz">Kiểm tra từ yếu</button></div>
+      <div class="list" id="reviewList"></div>
+    </div>
+  </section>
+  <section id="progressScreen" class="screen" hidden>
+    <div class="page-heading"><button class="back" data-go="home">← Trang chủ</button><h1>Tiến độ học tập</h1><p>Dữ liệu lưu trên trình duyệt và thiết bị đang sử dụng.</p></div>
+    <div class="stats-grid dashboard-stats">
+      <div class="stat"><span>Từ đã luyện</span><strong id="statPracticed"></strong></div><div class="stat good"><span>Từ đã nhớ (≥ 2 lượt đúng)</span><strong id="statMastered"></strong></div><div class="stat"><span>Độ chính xác trắc nghiệm</span><strong id="statAccuracy"></strong></div><div class="stat warm"><span>Chuỗi ngày học</span><strong id="statStreak"></strong></div>
+    </div>
+    <div class="dashboard-grid">
+      <div class="panel"><h2>7 ngày gần đây</h2><p class="muted">Số từ khác nhau được luyện mỗi ngày</p><div id="weekChart" class="week-chart"></div></div>
+      <div class="panel"><h2>Tiến độ theo Unit</h2><div id="unitProgress" class="list"></div></div>
+    </div>
+    <div class="panel history-panel"><h2>Lịch sử kiểm tra</h2><div id="quizHistory" class="list"></div></div>
+    <div class="panel storage-panel"><div><h2>Dữ liệu học tập</h2><p class="muted">Sao lưu trước khi đổi máy hoặc xóa dữ liệu duyệt web.</p><p id="storageNotice" class="muted" role="status"></p></div><div class="button-row"><button id="exportProgress" class="secondary">Xuất bản sao</button><button id="importProgress" class="secondary">Nhập bản sao</button><input id="importFile" type="file" accept="application/json,.json" hidden><button id="resetProgress" class="danger">Xóa tiến độ</button></div></div>
+  </section>
+  <noscript><p class="empty">RiLearn cần JavaScript để học và kiểm tra từ vựng.</p></noscript>
+</main>
+<nav class="mobile-nav" aria-label="Điều hướng trên điện thoại"><button data-go="home"><span>⌂</span>Trang chủ</button><button data-go="study"><span>▤</span>Từ vựng</button><button data-go="quizSetup"><span>⚡</span>Kiểm tra</button><button data-go="review"><span>↻</span>Ôn tập</button><button data-go="progress"><span>▥</span>Tiến độ</button></nav>
+<footer>RiLearn · Học theo nhịp của bạn <span>v1.1</span></footer>
+<script defer src="data/unit1.js"></script><script defer src="data/unit2.js"></script><script defer src="data/index.js"></script>
+<script defer src="js/progress.js"></script><script defer src="js/audio.js"></script><script defer src="js/study.js"></script><script defer src="js/story.js"></script><script defer src="js/flashcard.js"></script><script defer src="js/quiz.js"></script><script defer src="js/app.js"></script>
 </body>
 </html>
